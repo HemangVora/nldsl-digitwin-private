@@ -14,7 +14,7 @@ JediSense Lane Twin: a shelf-life digital twin for condition-sensitive cargo, fr
 
 ### i. Problem Statement (limit 300 words)
 
-Perishable and temperature-sensitive cargo loses value between the cold store and the port, airport or buyer, and nobody sees it happen. The store owner sees a chamber reading, the transporter sees a truck, the buyer sees the result. No one holds one picture of a lot's condition and remaining shelf life across the whole lane, so nobody acts before the loss.
+Perishable and temperature-sensitive cargo loses value between the cold store and the port, airport or buyer, and nobody sees it happen. No one holds one picture of a lot's condition and remaining shelf life across the whole lane, so nobody acts before the loss.
 
 At our pilot site, Modern Cold Storage near Modasa (5 ammonia chambers, about 50,000 bags), the plant already has a PLC, a touchscreen panel and 11 alarms. The panel shows pressures and alarm states now. It cannot say how long the stock stays safe if a compressor or the power fails, and nine of the eleven alarms can be bypassed from the same screen. The gap is prediction, not data collection. [NEEDS SACHIN: the owner's loss from one bad incident, in ₹ and bags.]
 
