@@ -1,0 +1,40 @@
+graph LR
+  subgraph A["1. Assets and sensors"]
+    A1["Cold store chambers<br/>JediSense edge units"]
+    A2["Plant PLC<br/>read over Modbus"]
+    A3["Truck with load<br/>JediSense unit, 4G"]
+  end
+  subgraph B["2. Data"]
+    B1["MQTT broker"]
+    B2["Checks and joins<br/>PostgreSQL time series"]
+    B3["IMD weather<br/>AGMARKNET prices"]
+    B4["ULIP FASTag toll events<br/>planned, replay in prototype"]
+  end
+  subgraph C["3. Twin core"]
+    C1["Live state<br/>chamber, vehicle, lot"]
+    C2["Heat-balance model<br/>fitted per asset"]
+    C3["Shelf-life budget per lot<br/>cargo profiles: potato, vaccine"]
+    C4["What-if engine<br/>ranked actions, rupees at risk"]
+  end
+  subgraph D["4. Decisions"]
+    D1["Operator screen<br/>map, shelf-life bar, what-if"]
+    D2["WhatsApp alert<br/>deadline and action"]
+    D3["Decision log and<br/>lot condition record"]
+  end
+  U["ULIP<br/>anonymised lane record, proposed"]
+  A1 --> B1
+  A2 --> B1
+  A3 --> B1
+  B1 --> B2
+  B3 --> B2
+  B4 -.-> B2
+  B2 --> C1
+  C1 --> C2
+  C2 --> C3
+  C3 --> C4
+  C4 --> D1
+  C4 --> D2
+  D1 --> D3
+  D2 -->|"operator acts and confirms"| A1
+  D3 -->|"outcomes refit the model"| C2
+  D3 -.-> U
