@@ -73,9 +73,9 @@ Ruled out: no live twin, most sources gated or blocked, form scores it as a dash
 
 ## Open Questions
 
-1. Is any JediSense unit installed and streaming at Modasa today? (Sachin)
-2. Who is the paying or committed customer, for what, how much, and what did one bad incident cost them? (Sachin)
-3. Does Uvera have a ULIP account, and on which India-hosted IP?
+1. Is any JediSense unit installed and streaming at Modasa today? (Sachin) **Answered 16 Dec: no; feature 1 is Concept.**
+2. Who is the paying or committed customer, for what, how much, and what did one bad incident cost them? (Sachin) **Answered 16 Dec: Modern Cold Storage is the pilot site and first customer. Kisan Cold Storage (near Modasa, 5 chambers, about 50,000 bags) has a verbal agreement, with nothing signed. Incident about two years ago: humidity went unread overnight, then condensation and soft rot; almost 24 hours to act; 2,500 to 3,000 bags of 50 kg lost, about ₹25 to 30 lakh at ₹20/kg. Owner interviewed Aug 2026, verbal; the owner is not to be named.**
+3. Does Uvera have a ULIP account, and on which India-hosted IP? **Answered 16 Dec: registered on goulip.in. The data request is not filed yet; see `ulip-api-needs.md`. India-hosted IP still to confirm.**
 4. Are there published judging criteria for the Grand Prize? Not found so far.
 5. Does the potato thermal model in the concept note have measured parameters, or textbook ones?
 
