@@ -180,7 +180,7 @@ We are not claiming better pharma compliance than Controlant or Sensitech. The v
 
 ### iv. Architecture diagram
 
-`docs/architecture.png` (also `.svg`). Four layers (assets and sensors; data; twin core; decisions) with the feedback loop to the operator and the anonymised record out to ULIP.
+`docs/system-architecture.png`. Four layers (assets and sensors; data; twin core; decisions) with the feedback loop to the operator and the anonymised record out to ULIP.
 
 ---
 

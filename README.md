@@ -1,4 +1,14 @@
-# NLDSL DigiTwin Grand Challenge: data source research (private)
+# NLDSL DigiTwin Grand Challenge: JediSense Lane Twin (private)
+
+Lane Twin shows how long temperature-sensitive cargo has left, from cold store to truck to airport, and what to do about it. Live demo: https://lane-twin.vercel.app
+
+![System architecture: assets and sensors, data, twin core and decisions](docs/system-architecture.png)
+
+![Process flow from sensor to decision in five stages](docs/lane-twin-architecture.png)
+
+Solid boxes run in the prototype today, on simulated incidents. Dashed boxes are to be connected or built in Stage 3.
+
+## Research
 
 Research notes on the public logistics data sources listed for the NLDSL DigiTwin Grand Challenge 2026, with what each source actually returned when opened (December 2026).
 
@@ -16,7 +26,7 @@ Not included: the downloaded third-party files (about 284 MB, kept on the local 
 ## Submission (18 Dec 2026)
 
 - `stage2-final.md`: the answers to enter in the portal. It combines `stage2-draft-3` (pilot site, incident) with the working prototype. `stage2-draft.md` is older.
-- `docs/lane-twin-architecture.png`: the architecture diagram to upload. `docs/architecture.*` is the older version.
+- `docs/lane-twin-architecture.png` and `docs/system-architecture.png`: the two diagrams to upload. `tools/draw_system_architecture.py` redraws the second.
 - `docs/lane-twin-prototype-screens.pdf`: prototype screens, the optional supporting document.
 - `lane-twin-app/`: source of the app at https://lane-twin.vercel.app (copy of the `alive` branch of `HemangVora/lane-twin`).
 - `plan/`: plan and research notes.
