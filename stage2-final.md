@@ -76,6 +76,9 @@ The exposure record is designed to follow the lot when it changes hands. Stage 3
 
 IP this might generate: the cargo profile format, the lot exposure record and the 3D configuration workflow. We have filed nothing and do not claim novelty for fitting thermal models, which is known art.
 
+Live demo: https://lane-twin.vercel.app
+Code: https://github.com/HemangVora/lane-twin (private, access on request)
+
 ## ii. Existing solution?
 Yes
 
