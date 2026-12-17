@@ -13,4 +13,12 @@ Keep this repository private. AAI asks for its approval before its data is reuse
 
 Not included: the downloaded third-party files (about 284 MB, kept on the local machine).
 
+## Submission (18 Dec 2026)
+
+- `stage2-final.md`: the answers to enter in the portal. It combines `stage2-draft-3` (pilot site, incident) with the working prototype. `stage2-draft.md` is older.
+- `docs/lane-twin-architecture.png`: the architecture diagram to upload. `docs/architecture.*` is the older version.
+- `docs/lane-twin-prototype-screens.pdf`: prototype screens, the optional supporting document.
+- `lane-twin-app/`: source of the app at https://lane-twin.vercel.app (copy of the `alive` branch of `HemangVora/lane-twin`).
+- `plan/`: plan and research notes.
+
 Rule followed throughout: nothing is assumed. A link that did not open is listed as not opened.

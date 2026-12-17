@@ -1,0 +1,24 @@
+# One filled 50 kg jute bag, lying flat. Long axis X, origin at the centre of the underside.
+# Made as rings of points with a seeded lump, so it stays under 400 triangles for instancing.
+L = 0.90
+n = 16
+# half widths and half thicknesses at each station are superellipse rings (flatter than an ellipse, like a filled sack)
+def sg(a) = a / max(abs(a), 0.0001)
+def sq(a, e) = sg(a) * pow(abs(a), e)
+def rg(k, hw, hh, lump) = [(hh*sq(sin(2*pi*i/n), 0.72)*(1 + lump*(rand(k*31+i, 4)-0.5)), hw*sq(cos(2*pi*i/n), 0.62)*(1 + lump*0.45*(rand(k*17+i, 9)-0.5))) for i in range(n)]
+_s = loft([
+  (-L/2,        rg(0, 0.205, 0.006, 0)),
+  (-L/2+0.035,  rg(1, 0.215, 0.012, 0)),
+  (-L/2+0.085,  rg(2, 0.240, 0.088, 0.10)),
+  (-L/2+0.20,   rg(3, 0.264, 0.120, 0.18)),
+  (-0.10,       rg(4, 0.262, 0.124, 0.20)),
+  (0.11,        rg(5, 0.270, 0.122, 0.20)),
+  (L/2-0.19,    rg(6, 0.260, 0.120, 0.18)),
+  (L/2-0.085,   rg(7, 0.236, 0.084, 0.10)),
+  (L/2-0.035,   rg(8, 0.212, 0.012, 0)),
+  (L/2,         rg(9, 0.200, 0.006, 0))], segs=16)
+_bag = _s | rot(0, 90, 0) | move(0, 0, 0.130)
+  | mat("jute", color=(0.60,0.47,0.32), roughness=0.95)
+  | vcolor(low=(0.62,0.58,0.54), high=(1,1,1), axis=z)
+  | smooth(75)
+bag = inst(_bag, at=[(0,0,0)], name="potato-bag")

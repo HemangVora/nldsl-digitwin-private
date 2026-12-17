@@ -1,0 +1,83 @@
+# Baggage tractor with one flat pallet dolly. Generic, no maker's mark. Metres, Z up. Drives towards -X.
+# Origin: ground, middle of the whole train. Wheels are separate nodes with the origin on the axle: spin about Y (GLB Z).
+# Centre of the dolly deck: x = DX, top of the rollers = RT, same height as the terminal's roller beds.
+DX = 2.06
+RT = 0.508
+def put(m, n) = inst(m, at=[(0,0,0)], name=n)
+def paint(a) = a | mat("cab_paint_offwhite", color=(0.78,0.775,0.75), roughness=0.36)
+def gra(a) = a | mat("graphite_steel", color=(0.20,0.205,0.21), metallic=0.55, roughness=0.45)
+def plas(a) = a | mat("trim_black", color=(0.085,0.087,0.09), roughness=0.6)
+def blk(a) = a | mat("rubber_black", color=(0.055,0.055,0.055), roughness=0.88)
+def galv(a) = a | mat("galvanised_steel", color=(0.60,0.61,0.61), metallic=0.75, roughness=0.42)
+def alu(a) = a | mat("aluminium", color=(0.72,0.72,0.71), metallic=0.85, roughness=0.33)
+def clr(a) = a | mat("clear_glass", color=(0.62,0.66,0.66,0.28), alpha=0.28, roughness=0.08, double_sided=true)
+def lens(a) = a | mat("lamp_clear", color=(0.90,0.90,0.87), metallic=0.3, roughness=0.12)
+def redl(a) = a | mat("lamp_red", color=(0.38,0.06,0.05), roughness=0.25)
+def rimm(a) = a | mat("wheel_rim", color=(0.60,0.60,0.59), metallic=0.6, roughness=0.4)
+def xz(p, v0, v1) = extrude2d(p, -v1, -v0) | rot(90,0,0)
+
+# ---------- tractor: 3.1 m long, 1.5 m wide ----------
+T0 = -3.80      # front
+T1 = -0.70      # rear
+HW = 0.75
+FXA = -3.12     # axles
+RXA = -1.28
+FR = 0.31
+RR = 0.36
+_hood = xz([(T0+0.06,0.40),(-2.52,0.40),(-2.52,1.00),(-2.60,1.04),(T0+0.30,0.98),(T0+0.06,0.90)], -HW, HW) | bevel(sharp, 0.028, segs=2)
+_rear = xz([(-1.78,0.40),(T1-0.02,0.40),(T1-0.02,0.86),(T1-0.06,0.90),(-1.74,0.90),(-1.78,0.86)], -HW, HW) | bevel(sharp, 0.028, segs=2)
+_skt = gra(union([box(T1-T0-0.06, 1.46, 0.135, at=((T0+T1)/2+0.01, 0, 0.325))]) | cut(union([cyl(FR+0.07, 3, axis=y, segs=28, at=(FXA, 0, FR+0.02)), cyl(RR+0.06, 3, axis=y, segs=28, at=(RXA, 0, RR))])))
+_arch = union([cyl(FR+0.07, 0.30, axis=y, segs=28, at=(FXA, s*2*0.64-0.64, FR+0.02)) for s in range(2)] + [cyl(RR+0.06, 0.32, axis=y, segs=28, at=(RXA, s*2*0.64-0.64, RR)) for s in range(2)])
+_body = union([_hood, _rear]) | cut(_arch) | cut(xz([(-1.60,0.905),(-1.60,0.893),(-0.86,0.893),(-0.86,0.905)], -0.56, 0.56))
+_floor = plas(box(0.738, 1.44, 0.05, at=(-2.15, 0, 0.42)))
+_bmf = gra(box(0.11, 1.50, 0.36, at=(T0+0.002, 0, 0.44)) | bevel(all, 0.02, segs=2))
+_bmr = blk(box(0.08, 1.46, 0.18, at=(T1+0.02, 0, 0.45)) | bevel(all, 0.025, segs=2))
+_gri = plas([box(0.016, 0.62, 0.020, at=(T0+0.056, 0, 0.69+0.042*k)) for k in range(5)])
+_hl = union([plas([box(0.03, 0.24, 0.17, at=(T0+0.055, s*1.08-0.54, 0.775)) | bevel(all, 0.01, segs=1) for s in range(2)]), lens([cyl(0.058, 0.02, axis=x, segs=20, at=(T0+0.034, s*1.08-0.54, 0.775)) for s in range(2)])])
+_tlp = redl([box(0.014, 0.10, 0.07, at=(T1-0.012, s*1.16-0.58, 0.68)) for s in range(2)])
+_lid = gra([box(0.70, 0.012, 0.012, at=(-1.23, 0.54*(s*2-1), 0.903)) for s in range(2)])
+_hit = gra([box(0.16, 0.14, 0.16, at=(T1+0.02, 0, 0.36)), box(0.12, 0.16, 0.025, at=(T1+0.12, 0, 0.31)), box(0.12, 0.16, 0.025, at=(T1+0.12, 0, 0.42)), cyl(0.018, 0.20, segs=10, at=(T1+0.13, 0, 0.385))])
+# seat, wheel, dash
+_seat = blk(union([box(0.44, 0.50, 0.11, at=(-1.98, 0.28, 0.84)) | bevel(all, 0.035, segs=2), box(0.10, 0.48, 0.48, at=(0, 0, 0.24)) | bevel(all, 0.035, segs=2) | rot(0,10,0) | move(-1.80, 0.28, 0.86), box(0.44, 0.44, 0.11, at=(-1.98, -0.32, 0.84)) | bevel(all, 0.035, segs=2), box(0.10, 0.42, 0.48, at=(0, 0, 0.24)) | bevel(all, 0.035, segs=2) | rot(0,10,0) | move(-1.80, -0.32, 0.86)]))
+_sbx = gra(box(0.38, 1.10, 0.32, at=(-1.985, -0.01, 0.624)))
+_dsh = plas(box(0.16, 1.28, 0.16, at=(-2.60, 0, 1.09)) | bevel(all, 0.03, segs=2))
+_stw = plas(union([torus(0.165, 0.016, segs=24, rings=8), cyl(0.04, 0.03, segs=12), box(0.30, 0.03, 0.012), cyl(0.02, 0.26, segs=10, at=(0, 0, -0.14))]) | rot(0,-62,0) | move(-2.36, 0.28, 1.17))
+# canopy on four posts, windscreen
+def leg(u0, u1, s) = xz([(u0,0.0),(u0+0.055,0.0),(u1+0.055,1.0),(u1,1.0)], s*1.36-0.71, s*1.36-0.65)
+_pst = gra([leg(-2.66, -2.54, s) | move(0, 0, 0.94) for s in range(2)] + [leg(-1.66, -1.66, s) | move(0, 0, 0.90) for s in range(2)] + [box(0.05, 1.30, 0.05, at=(-1.632, 0, 1.40)), box(0.05, 1.30, 0.05, at=(-2.52, 0, 1.885))])
+_cnp = union([paint(box(1.22, 1.50, 0.045, at=(-2.06, 0, 1.955)) | bevel(all, 0.012, segs=1)), gra([box(1.20, 0.03, 0.05, at=(-2.06, (s*2-1)*0.69, 1.906)) for s in range(2)])])
+_wsc = clr(box(0.010, 1.28, 0.80) | rot(0,6.8,0) | move(-2.572, 0, 1.46))
+_bec = union([gra(cyl(0.055, 0.03, segs=16, at=(-1.60, 0, 1.996))), lens(cyl(0.045, 0.09, segs=16, at=(-1.60, 0, 2.056)) | bevel(top_rim, 0.015, segs=1))])
+tug = put(union([paint(_body), _skt, _floor, _bmf, _bmr, _gri, _hl, _tlp, _lid, _hit, _seat, _sbx, _dsh, _stw, _pst, _cnp, _wsc, _bec]) | smooth(38), "tug-body")
+
+# ---------- wheels ----------
+def tyre(r, w) = revolve([(r*0.56,-w*0.36),(r*0.64,-w*0.48),(r*0.85,-w*0.50),(r*0.96,-w*0.38),(r,-w*0.18),(r,-w*0.04),(r*0.97,-w*0.03),(r*0.97,w*0.03),(r,w*0.04),(r,w*0.18),(r*0.96,w*0.38),(r*0.85,w*0.50),(r*0.64,w*0.48),(r*0.56,w*0.36),(r*0.56,-w*0.36)], segs=24)
+def hub(r, w) = revolve([(0,-w*0.20),(r*0.16,-w*0.20),(r*0.22,-w*0.06),(r*0.42,-w*0.10),(r*0.50,-w*0.40),(r*0.555,-w*0.40),(r*0.555,w*0.40),(r*0.50,w*0.40),(r*0.42,w*0.10),(r*0.22,w*0.06),(r*0.16,w*0.20),(0,w*0.20)], segs=20)
+def whl(r, w) = union([blk(tyre(r,w)), rimm(hub(r,w))]) | rot(90,0,0) | smooth(38)
+_wf = whl(FR, 0.20)
+_wr = whl(RR, 0.23)
+w1 = inst(_wf, at=[(FXA, -0.62, FR)], name="tug-wheel-front-left")
+w2 = inst(_wf, at=[(FXA, 0.62, FR)], name="tug-wheel-front-right")
+w3 = inst(_wr, at=[(RXA, -0.61, RR)], name="tug-wheel-rear-left")
+w4 = inst(_wr, at=[(RXA, 0.61, RR)], name="tug-wheel-rear-right")
+
+# ---------- pallet dolly: deck 3.4 x 2.6 m ----------
+DL = 3.40
+DWI = 2.60
+_fr = gra(union([box(DL, 0.07, 0.15, at=(DX, (s*2-1)*(DWI/2-0.035), 0.405)) for s in range(2)] + [box(0.07, DWI-0.142, 0.15, at=(DX+(s*2-1)*(DL/2-0.035), 0, 0.405)) for s in range(2)] + [box(0.08, DWI-0.142, 0.07, at=(DX-0.85+0.85*k, 0, 0.37)) for k in range(3)]))
+_ro = galv([cyl(0.038, DWI-0.16, axis=y, segs=10, at=(DX-1.50+0.30*k, 0, RT-0.038)) for k in range(11)])
+_st = paint([box(0.07, 0.26, 0.11, at=(DX+(k%2*2-1)*(DL/2-0.035), (k//2*2-1)*0.92, 0.537)) | bevel(top_rim, 0.015, segs=1) for k in range(4)])
+_lk = gra([box(0.16, 0.06, 0.10, at=(DX+(k%2*2-1)*0.9, (k//2*2-1)*(DWI/2-0.035), 0.532)) | bevel(top_rim, 0.012, segs=1) for k in range(4)])
+_rf = redl([box(0.012, 0.12, 0.06, at=(DX+DL/2+0.007, s*2.0-1.0, 0.41)) for s in range(2)])
+DA = 1.22
+DY = 0.98
+DR = 0.20
+_ax = gra([box(0.10, 1.70, 0.08, at=(DX+(s*2-1)*DA, 0, 0.285)) for s in range(2)] + [cyl(0.028, 1.80, axis=y, segs=12, at=(DX+(s*2-1)*DA, 0, DR)) for s in range(2)] + [box(0.09, 0.05, 0.16, at=(DX+(k%2*2-1)*DA, (k//2*2-1)*0.84, 0.245)) for k in range(4)])
+_tt = gra(cyl(0.30, 0.03, segs=24, at=(DX-DA, 0, 0.315)))
+_bar = gra(union([tube([(DX-DL/2-0.02, -0.42, 0.36),(-0.16, 0, 0.365)], r=0.030), tube([(DX-DL/2-0.02, 0.42, 0.36),(-0.16, 0, 0.365)], r=0.030), tube([(-0.17, 0, 0.365),(-0.53, 0, 0.365)], r=0.032), pipe(0.055, 0.026, 0.035) | move(-0.57, 0, 0.365)]))
+dol = put(union([_fr, _ro, _st, _lk, _rf, _ax, _tt, _bar]) | smooth(38), "dolly")
+_wd = whl(DR, 0.13)
+d1 = inst(_wd, at=[(DX-DA, -DY, DR)], name="dolly-wheel-front-left")
+d2 = inst(_wd, at=[(DX-DA, DY, DR)], name="dolly-wheel-front-right")
+d3 = inst(_wd, at=[(DX+DA, -DY, DR)], name="dolly-wheel-rear-left")
+d4 = inst(_wd, at=[(DX+DA, DY, DR)], name="dolly-wheel-rear-right")

@@ -1,0 +1,5 @@
+.world { position: fixed; inset: 0; overflow: hidden; background: #080808; }
+.world canvas { display: block; touch-action: none; }
+.world [hidden] { display: none; }
+.stop-label, .room-tag, .sensor-tag { position: absolute; left: 0; top: 0; white-space: nowrap; }
+@media (max-width: 819px) { .world[data-half] { bottom: 50dvh; } }

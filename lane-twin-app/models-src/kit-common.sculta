@@ -1,0 +1,43 @@
+# Shared palette for the yard kit. Same colours as cold-store.sculta, compressor.sculta and truck-common.sculta.
+# build-kit.sh places this file in front of every kit-*.sculta. Metres, Z up, front faces -Y (GLB: +Z), origin on the ground.
+def put(m, n) = inst(m, at=[(0,0,0)], name=n)
+def conc(a) = a | mat("concrete", color=(0.46,0.455,0.44), roughness=0.92)
+def pale(a) = a | mat("panel_offwhite", color=(0.80,0.79,0.76), roughness=0.55)
+def rib(a) = a | mat("panel_rib", color=(0.66,0.655,0.63), roughness=0.5)
+def gra(a) = a | mat("graphite_steel", color=(0.15,0.155,0.16), metallic=0.5, roughness=0.5)
+def galv(a) = a | mat("galvanised_steel", color=(0.60,0.61,0.61), metallic=0.75, roughness=0.42)
+def stl(a) = a | mat("machined_steel", color=(0.66,0.66,0.65), metallic=0.9, roughness=0.28)
+def blk(a) = a | mat("rubber_black", color=(0.06,0.06,0.06), roughness=0.9)
+def plas(a) = a | mat("trim_black", color=(0.085,0.087,0.09), roughness=0.6)
+def gls(a) = a | mat("window_glass", color=(0.05,0.06,0.065), metallic=0.4, roughness=0.12)
+def lens(a) = a | mat("lamp_clear", color=(0.90,0.90,0.87), metallic=0.3, roughness=0.12)
+def redl(a) = a | mat("lamp_red", color=(0.38,0.06,0.05), roughness=0.25)
+def paint(a) = a | mat("cast_iron_paint", color=(0.30,0.315,0.32), metallic=0.25, roughness=0.5)
+def wood(a) = a | mat("rack_timber", color=(0.50,0.41,0.31), roughness=0.85)
+def porc(a) = a | mat("porcelain", color=(0.155,0.085,0.060), roughness=0.18)
+def wire(a) = a | mat("conductor", color=(0.36,0.36,0.35), metallic=0.8, roughness=0.45)
+def plate(a) = a | mat("blank_plate", color=(0.85,0.84,0.80), roughness=0.5)
+
+# ---------- 11 kV line hardware, shared by kit-pole and kit-transformer ----------
+# Prestressed concrete pole, 0.28 x 0.15 m at the foot, with the long recess such poles have on both wide faces.
+def rect(a, b) = [(-a,-b),(a,-b),(a,b),(-a,b)]
+def pscpole(H) = loft([(0, rect(0.140,0.075)), (H, rect(0.085,0.060))], segs=4) | cut([loft([(0.9, rect(0.075,0.02)), (H-1.1, rect(0.040,0.02))], segs=4) | move(0, s*0.078, 0) for s in [-1,1]])
+# Pin insulator. Origin in the wire groove, so a line can be strung straight from node to node.
+def pinins() = union([porc(revolve([(0,-0.135),(0.030,-0.135),(0.034,-0.110),(0.068,-0.118),(0.072,-0.108),(0.040,-0.078),(0.040,-0.070),(0.058,-0.074),(0.061,-0.064),(0.034,-0.034),(0.030,-0.012),(0.026,0.0),(0.031,0.012),(0.033,0.024),(0.022,0.036),(0,0.038)], segs=20)), galv(cyl(0.011, 0.14, segs=10, at=(0,0,-0.195))), galv(cyl(0.020, 0.018, segs=6, at=(0,0,-0.228)))]) | smooth(40)
+# Channel crossarm of half length a at height b, with two flat braces and a clamp round the pole.
+def brace(a, b, s) = tube([(s*a*0.62, -0.086, b-0.02),(s*0.085, -0.086, b-0.42)], r=0.011)
+def arm(a, b) = union([extrude2d([(-0.0375,-0.02),(0.0375,-0.02),(0.0375,0.02),(0.031,0.02),(0.031,-0.013),(-0.031,-0.013),(-0.031,0.02),(-0.0375,0.02)], -a, a) | rot(90,0,90) | rot(90,0,0) | move(0, -0.095, b), brace(a, b, 1), brace(a, b, -1), box(0.25, 0.02, 0.05, at=(0, 0.080, b)), box(0.23, 0.02, 0.05, at=(0, -0.076, b-0.42)), box(0.23, 0.02, 0.05, at=(0, 0.084, b-0.42))])
+def barb(a) = torus(0.155, 0.006, segs=18, rings=4) | scale(1.05, 0.80, 1) | rot(8*sin(a*40), 8*cos(a*30), 0) | move(0, 0, a)
+
+# ---------- trees ----------
+# A repeatable jitter between 0 and 1. A clump is n leaf sprays on a golden-angle lattice over the upper part of a flattened
+# ball, pointing out and down, with a dark `core` behind them. A spray is one four-faced kite folded along its spine, so a
+# tree stays cheap and every mesh stays closed.
+def h(i) = abs(sin(i*12.9898+4.1)*43758.5453) % 1
+def bark(a) = a | mat("bark", color=(0.165,0.138,0.112), roughness=0.95)
+def polar(k, n, lo) = acos(1 - (k+0.5)/n*(1+lo))
+def spray(R, k, n, s, L, B, lo, lift) = cone(1, 0, 1.41421, segs=3) | move(0,0,0.353553) | rot(0,35.2644,0) | scale(0.10*L, B/1.73205, L*(0.75+0.5*h(k+s))/1.73205) | rot(0, 0, 24*sin(k*3+s))
+  | rot(0, polar(k,n,lo)*180/pi + 90 - lift + 16*sin(k*5+s), 0) | rot(0, 0, 137.508*k + s*40 + 30*sin(k*9+s))
+  | move((R+0.10*sin(k*4+s))*sin(polar(k,n,lo))*cos((137.508*k+s*40)*pi/180), (R+0.10*sin(k*4+s))*sin(polar(k,n,lo))*sin((137.508*k+s*40)*pi/180), 0.78*(R+0.10*sin(k*4+s))*cos(polar(k,n,lo)))
+def clump(R, n, s, L, B, lo, lift) = union([spray(R, k, n, s, L, B, lo, lift) for k in range(n)])
+def core(R, s) = icosphere(R, subdiv=0) | scale(1, 1, 0.74) | rot(0, 12*h(s), 90*h(s+1))

@@ -1,0 +1,117 @@
+# Belt-driven twin-cylinder reciprocating ammonia compressor on a steel skid, with motor, gauges, oil separator and
+# horizontal receiver. Generic machine, no maker's mark. Metres, Z up, flywheel side faces -Y (GLB: +Z).
+# Origin: ground, under the crankshaft. The flywheel and motor pulley spin about their own origin, axis Y (GLB Z).
+cz = 0.86        # crankshaft height
+R = 0.46         # flywheel radius
+mxp = -1.42      # motor shaft position
+mz = 0.60
+Rm = 0.15
+wy = -0.52       # belt plane
+
+def put(m, n, g) = inst(m, at=[(0,0,0)], name=n, group=g)
+def cast(a) = a | mat("cast_iron_paint", color=(0.30,0.315,0.32), metallic=0.25, roughness=0.5)
+def dark(a) = a | mat("graphite_steel", color=(0.15,0.155,0.16), metallic=0.5, roughness=0.45)
+def stl(a) = a | mat("machined_steel", color=(0.66,0.66,0.65), metallic=0.9, roughness=0.28)
+def pale(a) = a | mat("vessel_offwhite", color=(0.80,0.79,0.76), metallic=0.1, roughness=0.42)
+def conc(a) = a | mat("concrete", color=(0.46,0.455,0.44), roughness=0.92)
+def rub(a) = a | mat("belt_rubber", color=(0.045,0.045,0.045), roughness=0.85)
+def motr(a) = a | mat("motor_paint", color=(0.40,0.42,0.43), metallic=0.25, roughness=0.5)
+def pip(a) = a | mat("pipe_paint", color=(0.70,0.69,0.66), metallic=0.2, roughness=0.42)
+
+# ---------- base ----------
+_pad = box(3.5, 2.75, 0.16, at=(-0.62, 0.50, 0.08)) | bevel(top_rim, 0.025, segs=2)
+def ibeam(v) = union([box(3.02, 0.13, 0.018, at=(-0.49, v, 0.171)), box(3.02, 0.013, 0.18, at=(-0.49, v, 0.265)), box(3.02, 0.13, 0.018, at=(-0.49, v, 0.359))])
+_tie = [box(0.10, 0.45, 0.14, at=(-1.9+0.64*k, 0.0, 0.265)) for k in range(5)]
+_bolt = [cyl(0.022, 0.05, segs=6, at=(-1.9+2.56*(k%2), -0.29+0.58*(k//2), 0.20)) for k in range(4)]
+base = put(union([conc(_pad), dark(ibeam(-0.24)), dark(ibeam(0.24)), dark(_tie), stl(_bolt)]), "skid", "compressor")
+
+# ---------- crankcase, two cylinders, heads ----------
+_cc = box(0.74, 0.62, 0.54, at=(0, 0, 0.70)) | bevel(vertical, 0.09, segs=5) | bevel(top_rim, 0.04, segs=3)
+_foot = box(0.92, 0.66, 0.06, at=(0, 0, 0.40)) | bevel(vertical, 0.03, segs=2)
+_door = box(0.46, 0.03, 0.34, at=(0, 0.325, 0.70)) | bevel(vertical, 0.004, segs=1)
+_dboltp = [(0.20*cos(2*pi*k/10)*1.02, 0.347, 0.70+0.145*sin(2*pi*k/10)) for k in range(10)]
+_dbolt = [cyl(0.012, 0.016, axis=y, segs=6, at=p) for p in _dboltp]
+_sidec = cyl(0.17, 0.05, axis=x, segs=32, at=(0.39, 0, 0.72)) | bevel(outer_rim, 0.01, segs=2)
+_sbolt = [cyl(0.011, 0.016, axis=x, segs=6, at=(0.422, 0.138*cos(2*pi*k/8), 0.72+0.138*sin(2*pi*k/8))) for k in range(8)]
+_sight = cyl(0.045, 0.03, axis=x, segs=24, at=(0.385, 0.20, 0.53))
+_brg = cyl(0.17, 0.10, axis=y, segs=32, at=(0, -0.355, cz)) | bevel(outer_rim, 0.015, segs=2)
+_brg2 = cyl(0.11, 0.06, axis=y, segs=32, at=(0, -0.43, cz))
+_bb = [cyl(0.012, 0.016, axis=y, segs=6, at=(0.142*cos(2*pi*k/8), -0.412, cz+0.142*sin(2*pi*k/8))) for k in range(8)]
+def cylr(u) = revolve([(0,0.95),(0.165,0.95),(0.165,0.995),(0.135,0.995),(0.135,1.03),(0.172,1.03),(0.172,1.045),(0.135,1.045),(0.135,1.075),(0.172,1.075),(0.172,1.09),(0.135,1.09),(0.135,1.12),(0.172,1.12),(0.172,1.135),(0.135,1.135),(0.135,1.165),(0.172,1.165),(0.172,1.18),(0.135,1.18),(0.135,1.21),(0.175,1.21),(0.175,1.255),(0,1.255)], segs=36) | move(u, 0, 0)
+def head(u) = revolve([(0,1.258),(0.175,1.258),(0.175,1.295),(0.15,1.31),(0.145,1.38),(0.12,1.405),(0,1.405)], segs=36) | move(u, 0, 0)
+_hb = [cyl(0.013, 0.03, segs=6, at=(-0.185+0.37*(k//8)+0.16*cos(2*pi*(k%8)/8+0.39), 0.16*sin(2*pi*(k%8)/8+0.39), 1.309)) for k in range(16)]
+body = put(union([cast(union([_cc, _foot])), cast(_door), cast(_sidec), cast(union([_brg, _brg2])), stl(union([union(_dbolt), union(_sbolt), union(_bb), union(_hb)])), stl(_sight), cast(cylr(-0.185)), cast(cylr(0.185)), dark(head(-0.185)), dark(head(0.185))]) | smooth(35), "compressor-body", "compressor")
+
+# ---------- flywheel (local origin on the shaft centre) ----------
+_rim = revolve([(R-0.085,-0.095),(R-0.006,-0.095),(R,-0.089),(R,-0.080),(R-0.026,-0.068),(R,-0.056),(R,-0.036),(R-0.026,-0.024),(R,-0.012),(R,0.012),(R-0.026,0.024),(R,0.036),(R,0.056),(R-0.026,0.068),(R,0.080),(R,0.089),(R-0.006,0.095),(R-0.085,0.095),(R-0.095,0.085),(R-0.095,-0.085),(R-0.085,-0.095)], segs=64)
+_hub = cyl(0.095, 0.17, segs=32) | bevel(outer_rim, 0.012, segs=2)
+_spk = loft([(0.07, [(-0.036,-0.055),(0.036,-0.055),(0.036,0.055),(-0.036,0.055)]), (R-0.089, [(-0.024,-0.034),(0.024,-0.034),(0.024,0.034),(-0.024,0.034)])], segs=8) | rot(0,90,0)
+_spks = [_spk | rot(0,0,60*k) for k in range(6)]
+_web = union([_hub, union(_spks)])
+_nut = cyl(0.042, 0.05, segs=6, at=(0,0,0.108))
+_shaft = cyl(0.030, 0.10, segs=20, at=(0,0,0.10))
+_key = [cyl(0.011, 0.02, segs=6, at=(0.068*cos(2*pi*k/6), 0.068*sin(2*pi*k/6), 0.094)) for k in range(6)]
+_fly = union([cast(_web), stl(_rim), stl(_nut), stl(_key)]) | rot(90,0,0) | smooth(35)
+fw = inst(_fly, at=[(0, wy-0.06, cz)], name="flywheel", group="compressor")
+
+# ---------- motor with fins, terminal box, feet, pulley ----------
+_mb = cyl(0.185, 0.50, axis=y, segs=40, at=(mxp, 0.02, mz))
+_fin = [box(0.012, 0.46, 0.050, at=(0, 0.02, 0.205)) | rot(0, 360/28*k, 0) | move(mxp, 0, mz) for k in range(28)]
+_me = union([cyl(0.205, 0.06, axis=y, segs=40, at=(mxp, -0.26, mz)) | bevel(outer_rim, 0.015, segs=2), cyl(0.222, 0.15, axis=y, segs=40, at=(mxp, 0.345, mz)) | bevel(outer_rim, 0.03, segs=3)])
+_grl = [box(0.30, 0.012, 0.010, at=(mxp, 0.424, mz-0.12+0.04*k)) for k in range(7)]
+_tb = box(0.17, 0.20, 0.12, at=(mxp, 0.0, mz+0.262)) | bevel(all, 0.012, segs=2)
+_mf = [box(0.10, 0.10, 0.22, at=(mxp-0.14+0.28*(k%2), -0.15+0.34*(k//2), 0.48)) for k in range(4)]
+_sl = [box(0.56, 0.08, 0.035, at=(mxp, -0.15+0.34*k, 0.387)) for k in range(2)]
+motor = put(union([motr(union([_mb, union(_fin)])), motr(_me), motr(_tb), dark(_grl), motr(_mf), stl(_sl)]) | smooth(35), "motor", "compressor")
+_pul = revolve([(0.028,-0.095),(Rm,-0.095),(Rm,-0.080),(Rm-0.022,-0.068),(Rm,-0.056),(Rm,-0.036),(Rm-0.022,-0.024),(Rm,-0.012),(Rm,0.012),(Rm-0.022,0.024),(Rm,0.036),(Rm,0.056),(Rm-0.022,0.068),(Rm,0.080),(Rm,0.095),(Rm-0.03,0.095),(Rm-0.035,0.06),(0.06,0.06),(0.055,0.10),(0.028,0.10),(0.028,-0.095)], segs=40)
+_pks = [cyl(0.010, 0.02, segs=6, at=(0.085*cos(2*pi*k/5), 0.085*sin(2*pi*k/5), 0.069)) for k in range(5)]
+_ms = cyl(0.026, 0.36, segs=20, at=(0,0,-0.05))
+mp = inst(union([stl(_pul), dark(_pks), dark(_ms)]) | rot(90,0,0) | smooth(35), at=[(mxp, wy-0.06, mz)], name="motor-pulley", group="compressor")
+
+# ---------- four V-belts on the true open-belt tangent path ----------
+dxp = 0 - mxp
+dzp = cz - mz
+dd = sqrt(dxp*dxp + dzp*dzp)
+th = atan2(dzp, dxp)
+def arcp(u, v, r0, a0, a1, m) = [(u + r0*cos(a0+(a1-a0)*k/m), v + r0*sin(a0+(a1-a0)*k/m)) for k in range(m+1)]
+def belt(q0, q1) = arcp(mxp, mz, q0, th + acos((q0-q1)/dd), th + 2*pi - acos((q0-q1)/dd), 18) + arcp(0, cz, q1, th - acos((q0-q1)/dd), th + acos((q0-q1)/dd), 34)
+_blt = extrude2d(belt(Rm+0.004, R+0.004), -0.007, 0.007, holes=[belt(Rm-0.010, R-0.010)]) | rot(90,0,0)
+belts = put(rub([_blt | move(0, wy-0.06-0.068+0.04533*k, 0) for k in range(4)]) | smooth(35), "belts", "compressor")
+
+# ---------- suction and discharge lines, stop valves ----------
+def flange(u, v, w) = cyl(0.085, 0.022, segs=28, at=(u, v, w))
+def valve(u, v, w) = union([sphere(0.075, segs=20, rings=12) | move(u, v, w), cyl(0.034, 0.16, segs=16, at=(u, v, w+0.12))])
+def hwheel(u, v, w) = union([torus(0.075, 0.009, segs=24, rings=8) | move(u, v, w), box(0.145, 0.012, 0.010, at=(u, v, w)), box(0.012, 0.145, 0.010, at=(u, v, w))])
+def eb(u, v, w, r0, a0, a1) = [(u, v + r0*cos((a0+(a1-a0)*k/7)*pi/180), w + r0*sin((a0+(a1-a0)*k/7)*pi/180)) for k in range(8)]
+_suc = tube([(-0.185,0,1.39)] + eb(-0.185, 0.12, 1.54, 0.12, 180, 90) + eb(-0.185, 0.50, 1.78, 0.12, 270, 360) + [(-0.185,0.62,2.15)], r=0.048)
+_dis = tube([(0.185,0,1.39)] + eb(0.185, 0.10, 1.44, 0.10, 180, 90) + eb(0.185, 0.72, 1.44, 0.10, 90, 0) + [(0.185,0.82,1.28)], r=0.038)
+lines = put(union([pip(_suc), pip(_dis), dark([cyl(0.085, 0.024, segs=28, at=(-0.185+0.37*k, 0, 1.43)) for k in range(2)]), dark(cyl(0.085, 0.05, axis=y, segs=28, at=(-0.185,0.40,1.66))), dark(cyl(0.07, 0.05, axis=y, segs=28, at=(0.185,0.40,1.54)))]) | smooth(40), "pipes", "compressor")
+vlv = put(union([dark(valve(-0.185, 0.40, 1.66)), dark(valve(0.185, 0.40, 1.54)), stl(hwheel(-0.185, 0.40, 1.87)), stl(hwheel(0.185, 0.40, 1.75))]) | smooth(40), "stop-valves", "compressor")
+
+# ---------- oil separator (vertical) ----------
+_os = revolve([(0,0.42),(0.10,0.43),(0.145,0.48),(0.15,0.53),(0.15,1.17),(0.145,1.22),(0.10,1.27),(0,1.28)], segs=36) | move(0.185, 0.82, 0)
+_osl = [box(0.03, 0.03, 0.34, at=(0.185+0.11*cos(2*pi*k/3+0.5), 0.82+0.11*sin(2*pi*k/3+0.5), 0.33)) for k in range(3)]
+_osb = [torus(0.152, 0.007, segs=36, rings=6) | move(0.185, 0.82, 0.55+0.60*k) for k in range(2)]
+osep = put(union([pale(_os), dark(_osl), dark(_osb)]) | smooth(40), "oil-separator", "compressor")
+
+# ---------- receiver: dished ends, saddles, sight gauge, relief valve ----------
+rl = 0.98
+_rv = revolve([(0,-rl-0.12),(0.12,-rl-0.105),(0.20,-rl-0.065),(0.245,-rl),(0.25,-rl+0.04),(0.25,rl-0.04),(0.245,rl),(0.20,rl+0.065),(0.12,rl+0.105),(0,rl+0.12)], segs=44) | rot(0,90,0) | move(-0.85, 1.42, 0.72)
+_wd = [torus(0.2505, 0.006, segs=44, rings=6) | rot(0,90,0) | move(-0.85+(k-1)*0.90, 1.42, 0.72) for k in range(3)]
+_sd = [box(0.10, 0.44, 0.42, at=(-1.45+1.2*k, 1.42, 0.37)) | cut(cyl(0.252, 1, axis=x, segs=44, at=(-1.45+1.2*k, 1.42, 0.72))) for k in range(2)]
+_sg = union([tube([(-1.60,1.135,0.56),(-1.60,1.135,0.90)], r=0.012), box(0.05, 0.10, 0.03, at=(-1.60,1.165,0.58)), box(0.05, 0.10, 0.03, at=(-1.60,1.165,0.88))])
+_rf = union([cyl(0.05, 0.12, segs=20, at=(-1.2,1.42,1.00)), cyl(0.085, 0.022, segs=24, at=(-1.2,1.42,1.07)), cyl(0.04, 0.09, segs=18, at=(-0.45,1.42,0.99)), cyl(0.028, 0.17, segs=14, at=(-0.45,1.42,1.11))])
+def ebx(u, w, r0, a0, a1) = [(u + r0*cos((a0+(a1-a0)*k/7)*pi/180), 1.42, w + r0*sin((a0+(a1-a0)*k/7)*pi/180)) for k in range(8)]
+_rin = tube([(0.185,0.96,1.10)] + [(0.185, 1.32+0.10*sin(pi/2*k/7), 1.20-0.10*cos(pi/2*k/7)) for k in range(8)] + [(0.185,1.42,1.22)] + ebx(0.085, 1.28, 0.10, 0, 90) + ebx(-1.10, 1.28, 0.10, 90, 180) + [(-1.20,1.42,1.06)], r=0.03)
+rec = put(union([pale(_rv), dark(_sd), stl(_sg), dark(_rf), dark(_wd)]) | smooth(40), "receiver-tank", "compressor")
+rin = put(pip(_rin) | smooth(40), "receiver-line", "compressor")
+
+# ---------- gauge board: three dials, blank faces (no reading is modelled) ----------
+_gp = box(0.62, 0.025, 0.25, at=(0.62, -0.10, 1.48)) | bevel(vertical, 0.004, segs=1)
+_gs = [box(0.035, 0.035, 0.98, at=(0.38+0.48*k, -0.065, 0.87)) for k in range(2)]
+_gfoot = box(0.62, 0.10, 0.03, at=(0.62, -0.065, 0.385))
+_gb = [pipe(0.083, 0.072, 0.045) | rot(90,0,0) | move(0.43+0.19*k, -0.135, 1.48) for k in range(3)]
+_gf = [cyl(0.0715, 0.012, axis=y, segs=32, at=(0.43+0.19*k, -0.125, 1.48)) for k in range(3)] | mat("gauge_face", color=(0.93,0.925,0.90), roughness=0.5)
+_tk = [box(0.004, 0.003, 0.012, at=(0,0,0.060)) | rot(0, -135+27*(k%11), 0) | move(0.43+0.19*(k//11), -0.1325, 1.48) for k in range(33)]
+_cap = [tube(bezier([(0.43+0.19*k,-0.085,1.48),(0.43+0.19*k,0.05,1.45),(0.35,0.10,1.36),(0.30,0.02,1.33)], segs=10), r=0.005) for k in range(2)]
+gau = put(union([dark(_gp), dark(_gs), dark(_gfoot), stl(_gb), _gf, dark(_tk), stl(_cap)]) | smooth(35), "gauges", "compressor")

@@ -1,0 +1,106 @@
+# Canopied diesel generator set on a base tank. Generic machine, plates and screen left blank. 4.0 x 1.6 m, canopy 1.95 m, exhaust 2.3 m.
+# Control side faces -Y (GLB: +Z), radiator discharge at -X. `control-door` is hinged on its right edge (turn about GLB Y),
+# `exhaust-flap` about its own X-parallel pin, `run-lamp` is a lens the app may light.
+CL = 3.90      # canopy length
+CD = 1.50      # canopy depth
+Z0 = 0.34
+Z1 = 1.84
+ZM = (Z0+Z1)/2
+ff = -CD/2     # front skin
+
+# ---------- base tank on rubber mounts ----------
+_tank = box(4.0, 1.42, 0.25, at=(0,0,0.195)) | bevel(all, 0.018, segs=2) | cut(box(0.28, 2, 0.11, at=(0,0,0)), at=[(-0.62,0,0.19),(0.62,0,0.19)])
+_lip = box(3.96, 1.54, 0.025, at=(0,0,0.328)) | bevel(vertical, 0.04, segs=3)
+_endp = [box(0.02, 1.54, 0.27, at=(s*2.005, 0, 0.195)) | bevel(vertical, 0.004, segs=1) | cut(cyl(0.045, 1, axis=x, segs=24), at=[(s*2.005,-0.60,0.20),(s*2.005,0.60,0.20)]) for s in [-1,1]]
+_pock = [union([box(0.32, 0.012, 0.15, at=(u, s*0.714, 0.19))]) | cut(box(0.28, 1, 0.11, at=(u, s*0.714, 0.19))) for (u, s) in [(-0.62,-1),(0.62,-1),(-0.62,1),(0.62,1)]]
+_feet = [cyl(0.075, 0.05, segs=20, at=(-1.7+1.7*(k%3), -0.56+1.12*(k//3), 0.045)) | bevel(outer_rim, 0.01, segs=1) for k in range(6)]
+_fpl = [box(0.20, 0.16, 0.02, at=(-1.7+1.7*(k%3), -0.56+1.12*(k//3), 0.011)) for k in range(6)]
+base = put(union([gra(_tank), gra(_lip), gra(union(_endp)), gra(union(_pock)), blk(_feet), gra(_fpl)]) | smooth(35), "base-tank")
+
+# ---------- fuel filler, level glass, drain, earth stud on the front of the tank ----------
+_cup = pipe(0.092, 0.072, 0.030) | rot(90,0,0) | move(1.42, -0.725, 0.195)
+_cap = revolve([(0,0),(0.060,0),(0.060,0.026),(0.052,0.034),(0.030,0.036),(0.028,0.030),(0,0.030)], segs=32) | rot(90,0,0) | move(1.42, -0.725, 0.195)
+_grip = [box(0.010, 0.026, 0.012, at=(0.060, 0, 0)) | rot(0, 30*k, 0) | move(1.42, -0.739, 0.195) for k in range(12)]
+_bar = box(0.085, 0.016, 0.018, at=(1.42, -0.766, 0.195)) | bevel(all, 0.005, segs=2)
+_chain = tube(bezier([(1.475,-0.745,0.195),(1.56,-0.755,0.10),(1.60,-0.735,0.16),(1.60,-0.715,0.25)], segs=10), r=0.004)
+fc = put(union([galv(_cup), plas(_cap), plas(_grip), plas(_bar), galv(_chain)]) | smooth(35), "fuel-cap")
+_lev = [box(0.050, 0.014, 0.19, at=(1.24, -0.716, 0.195)) | bevel(vertical, 0.006, segs=1)]
+_levg = box(0.018, 0.006, 0.145, at=(1.24, -0.725, 0.195))
+_drain = union([cyl(0.020, 0.05, axis=y, segs=16, at=(-1.72,-0.73,0.12)), cyl(0.030, 0.018, axis=y, segs=6, at=(-1.72,-0.75,0.12))])
+_earth = union([box(0.06, 0.012, 0.08, at=(1.80,-0.715,0.19)), cyl(0.011, 0.04, axis=y, segs=6, at=(1.80,-0.735,0.205))])
+tf = put(union([galv(_lev), gls(_levg), galv(_drain), stl(_earth)]) | smooth(35), "tank-fittings")
+
+# ---------- canopy shell with real louvre pockets ----------
+# front bank u -1.80..-1.06, back bank the same after a half turn, radiator end, intake end
+_shell = box(CL, CD, Z1-Z0, at=(0,0,ZM)) | bevel(vertical, 0.055, segs=5)
+  | cut(box(0.72, 0.14, 1.12, at=(-1.43, ff, 1.10)))
+  | cut(box(0.72, 0.14, 1.12, at=(1.43, -ff, 1.10)))
+  | cut(box(0.72, 0.14, 1.12, at=(-1.43, -ff, 1.10)))
+  | cut(box(0.14, 1.12, 1.12, at=(-CL/2, 0, 1.10)))
+  | cut(box(0.14, 0.96, 0.60, at=(CL/2, 0, 0.84)))
+  | cut(box(0.70, 0.12, 0.74, at=(1.43, ff, 1.31)))
+_prof = [(-0.790,Z1-0.035),(-0.782,Z1-0.035),(-0.782,Z1),(0.782,Z1),(0.782,Z1-0.035),(0.790,Z1-0.035),(0.790,Z1+0.022),(0.70,Z1+0.085),(-0.70,Z1+0.085),(-0.790,Z1+0.022)]
+_roof = extrude2d(_prof, -1.985, 1.985) | rot(90,0,90)
+_rend = [box(0.008, 1.564, 0.035, at=(s*1.981, 0, Z1-0.0175)) for s in [-1,1]]
+_swg = [box(0.055, 1.30, 0.014, at=(-1.20+0.60*k, 0, Z1+0.089)) | bevel(top_rim, 0.006, segs=1) for k in range(6)]
+canopy = put(pale(union([_shell, _roof, union(_rend), union(_swg)])) | smooth(35), "canopy")
+_back = blk([box(0.71, 0.01, 1.11, at=(-1.43, ff+0.063, 1.10)), box(0.71, 0.01, 1.11, at=(1.43, -ff-0.063, 1.10)), box(0.71, 0.01, 1.11, at=(-1.43, -ff-0.063, 1.10)), box(0.01, 1.11, 1.11, at=(-CL/2+0.063, 0, 1.10)), box(0.01, 0.95, 0.59, at=(CL/2-0.063, 0, 0.84))])
+
+# ---------- louvres ----------
+def frame(w, h) = extrude2d([(-w/2-0.035,-h/2-0.035),(w/2+0.035,-h/2-0.035),(w/2+0.035,h/2+0.035),(-w/2-0.035,h/2+0.035)], 0, 0.016, holes=[[(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)]]) | rot(90,0,0)
+def blades(w, h, n0) = [extrude2d([(0.006,0.036),(-0.056,-0.012),(-0.056,-0.028),(-0.052,-0.028),(-0.052,-0.014),(0.009,0.032)], -w/2+0.002, w/2-0.002) | rot(90,0,90) | move(0, 0.0425, -h/2+0.038+(h-0.05)/n0*k) for k in range(n0)]
+_bank = union([rib(frame(0.72, 1.12)), pale(blades(0.72, 1.12, 16)), rib(box(0.022, 0.010, 1.16, at=(0, -0.0215, 0)))])
+_rad = union([rib(frame(1.12, 1.12)), pale(blades(1.12, 1.12, 16)), rib([box(0.022, 0.010, 1.16, at=(-0.19+0.38*k, -0.0215, 0)) for k in range(2)])])
+_int = union([rib(frame(0.96, 0.60)), pale(blades(0.96, 0.60, 8)), rib(box(0.022, 0.010, 0.64, at=(0, -0.0215, 0)))])
+lou = put(union([_back, _bank | move(-1.43, ff, 1.10), _bank | rot(0,0,180) | move(1.43, -ff, 1.10), _bank | rot(0,0,180) | move(-1.43, -ff, 1.10), _rad | rot(0,0,-90) | move(-CL/2, 0, 1.10), _int | rot(0,0,90) | move(CL/2, 0, 0.84)]) | smooth(30), "louvres")
+
+# ---------- access doors, two on each side: gasket line, pressed vents, paddle latch, hinges ----------
+DW = 0.92
+_leaf = box(DW, 0.020, 1.34, at=(0, -0.014, 0)) | bevel(all, 0.006, segs=1)
+_gask = box(DW+0.016, 0.005, 1.356, at=(0, -0.002, 0))
+def vent(u, w) = extrude2d([(0,0.026),(-0.018,0.004),(-0.018,0),(0,0)], -0.14, 0.14) | rot(90,0,90) | move(u, -0.0235, w)
+_vents = [vent(-0.19+0.38*(k//6), -0.52+0.052*(k%6)) for k in range(12)]
+def latch(u, w) = union([plas(box(0.085, 0.010, 0.150, at=(u, -0.027, w)) | bevel(all, 0.004, segs=1)), stl(box(0.048, 0.012, 0.100, at=(u, -0.036, w-0.008)) | bevel(all, 0.004, segs=1)), stl(cyl(0.011, 0.016, axis=y, segs=14, at=(u, -0.034, w+0.057)))])
+def hinge(u, w) = union([cyl(0.010, 0.095, segs=12, at=(u, -0.026, w)), box(0.030, 0.006, 0.085, at=(u-0.016, -0.026, w)), box(0.030, 0.006, 0.085, at=(u+0.016, -0.020, w))])
+def dr(s) = union([blk(_gask), pale(_leaf), pale(_vents), latch(s*0.385, 0.04), galv([hinge(-s*0.462, 0.48), hinge(-s*0.462, 0.0), hinge(-s*0.462, -0.48)])])
+_pair = union([dr(1) | move(-0.477, 0, 0), dr(-1) | move(0.477, 0, 0)])
+doors = put(union([_pair | move(0, ff, 1.10), _pair | rot(0,0,180) | move(0, -ff, 1.10)]) | smooth(35), "access-doors")
+
+# ---------- control bay behind its own door ----------
+_cpan = box(0.69, 0.02, 0.73, at=(1.43, ff+0.045, 1.31))
+_scr = box(0.26, 0.012, 0.16, at=(1.34, ff+0.031, 1.46)) | bevel(all, 0.004, segs=1)
+_scrf = box(0.22, 0.004, 0.12, at=(1.34, ff+0.0235, 1.46))
+_btn = [cyl(0.013, 0.014, axis=y, segs=16, at=(1.24+0.05*k, ff+0.029, 1.335)) for k in range(5)]
+_gag = [pipe(0.042, 0.035, 0.018) | rot(90,0,0) | move(1.60+0.095*(k%2), ff+0.036, 1.50-0.105*(k//2)) for k in range(4)]
+_gagf = [cyl(0.035, 0.008, axis=y, segs=24, at=(1.60+0.095*(k%2), ff+0.033, 1.50-0.105*(k//2))) for k in range(4)] | mat("gauge_face", color=(0.93,0.925,0.90), roughness=0.5)
+_brk = [box(0.085, 0.030, 0.15, at=(1.22+0.11*k, ff+0.022, 1.12)) | bevel(all, 0.005, segs=1) for k in range(3)]
+_tog = [box(0.030, 0.025, 0.035, at=(1.22+0.11*k, ff+0.004, 1.135)) for k in range(3)]
+_key = union([cyl(0.020, 0.012, axis=y, segs=20, at=(1.645, ff+0.030, 1.12)), box(0.008, 0.020, 0.030, at=(1.645, ff+0.018, 1.12))])
+_seal = extrude2d([(-0.362,-0.382),(0.362,-0.382),(0.362,0.382),(-0.362,0.382)], 0, 0.005, holes=[[(-0.34,-0.36),(0.34,-0.36),(0.34,0.36),(-0.34,0.36)]]) | rot(90,0,0) | move(1.43, ff+0.001, 1.31)
+cp = put(union([blk(_seal), gra(_cpan), plas(_scr), gls(_scrf), rib(_btn), stl(_gag), _gagf, plas(_brk), rib(_tog), stl(_key)]) | smooth(35), "control-panel")
+_win = extrude2d([(-0.35,-0.37),(0.35,-0.37),(0.35,0.37),(-0.35,0.37)], 0, 0.020, holes=[[(-0.24,-0.02),(0.06,-0.02),(0.06,0.26),(-0.24,0.26)]]) | rot(90,0,0)
+_wfr = extrude2d([(-0.262,-0.042),(0.082,-0.042),(0.082,0.282),(-0.262,0.282)], 0, 0.008, holes=[[(-0.235,-0.015),(0.055,-0.015),(0.055,0.255),(-0.235,0.255)]]) | rot(90,0,0) | move(0,-0.019,0)
+_wgl = box(0.30, 0.004, 0.28, at=(-0.09, -0.012, 0.12)) | mat("control_glass", color=(0.10,0.115,0.12,0.45), metallic=0.1, roughness=0.08, alpha=0.45)
+_cdoor = union([pale(_win), plas(_wfr), _wgl, latch(-0.29, -0.17), galv([hinge(0.352, 0.24), hinge(0.352, -0.24)])]) | move(-0.352, 0.0, 0)
+cd = inst(_cdoor | smooth(35), at=[(1.43+0.352, ff-0.004, 1.31)], name="control-door")
+_out = union([pale(box(0.70, 0.030, 0.36, at=(1.43, ff-0.012, 0.715)) | bevel(all, 0.006, segs=1)), galv([cyl(0.009, 0.010, axis=y, segs=6, at=(1.43+(k%2*2-1)*0.325, ff-0.031, 0.715+(k//2*2-1)*0.155)) for k in range(4)]),
+  plas([cyl(0.036, 0.034, axis=y, segs=24, at=(1.22+0.12*k, ff-0.042, 0.70)) | bevel(outer_rim, 0.006, segs=2) for k in range(3)]),
+  plas(box(0.085, 0.030, 0.085, at=(1.66, ff-0.040, 0.70)) | bevel(all, 0.006, segs=1)), redl(cyl(0.028, 0.030, axis=y, segs=24, at=(1.66, ff-0.068, 0.70)) | bevel(outer_rim, 0.003, segs=1))])
+op = put(_out | smooth(35), "output-panel")
+lamp = put(union([plas(cyl(0.026, 0.02, axis=y, segs=20, at=(1.43, ff-0.008, 1.745))), lens(sphere(0.019, segs=16, rings=10) | move(1.43, ff-0.020, 1.745))]) | smooth(40), "run-lamp")
+
+# ---------- exhaust, lifting eyes, radiator hatch, bolts ----------
+ex = -1.32
+_exh = union([cyl(0.115, 0.014, segs=28, at=(ex, 0.30, Z1+0.093)), pipe(0.090, 0.082, 0.17) | move(ex, 0.30, Z1+0.185), revolve([(0.050,0.08),(0.058,0.08),(0.058,0.37),(0.068,0.37),(0.068,0.385),(0.050,0.385),(0.050,0.08)], segs=28) | move(ex, 0.30, Z1), box(0.018, 0.05, 0.05, at=(ex-0.012, 0.378, Z1+0.392)), box(0.018, 0.05, 0.05, at=(ex+0.032, 0.378, Z1+0.392))])
+_exb = [cyl(0.008, 0.012, segs=6, at=(ex+0.098*cos(2*pi*k/6), 0.30+0.098*sin(2*pi*k/6), Z1+0.104)) for k in range(6)]
+_slot = [box(0.012, 0.004, 0.09, at=(0, -0.0905, 0)) | rot(0,0,30*k) | move(ex, 0.30, Z1+0.185) for k in range(12)]
+exh = put(union([gra(_exh), stl(_exb), blk(_slot)]) | smooth(40), "exhaust")
+_flap = union([cyl(0.072, 0.008, segs=28, at=(0, -0.082, 0.010)), box(0.026, 0.10, 0.010, at=(0, -0.02, 0.016)), cyl(0.009, 0.075, axis=x, segs=12), box(0.030, 0.045, 0.030, at=(0, 0.035, 0.006))])
+fl = inst(gra(_flap) | rot(-24,0,0) | smooth(40), at=[(ex+0.010, 0.382, Z1+0.402)], name="exhaust-flap")
+def eye(u, v) = box(0.085, 0.016, 0.11, at=(u, v, Z1+0.125)) | bevel(outer_rim, 0.007, segs=1) | cut(cyl(0.023, 1, axis=y, segs=16, at=(u, v, Z1+0.14)))
+_eyes = [eye(-1.62+3.24*(k%2), -0.56+1.12*(k//2)) for k in range(4)]
+_hatch = union([box(0.34, 0.34, 0.020, at=(-1.50+0.02, -0.22, Z1+0.094)) | bevel(top_rim, 0.008, segs=1), cyl(0.034, 0.022, segs=24, at=(-1.48, -0.22, Z1+0.113))])
+_bolts = [cyl(0.009, 0.010, axis=y, segs=6, at=(-1.80+0.40*(k%10), (k//10*2-1)*0.793, Z1-0.006)) for k in range(20)]
+rf = put(union([galv(_eyes), rib(_hatch), stl(_bolts)]) | smooth(35), "roof-fittings")
+_plate = box(0.004, 0.24, 0.14, at=(CL/2+0.003, 0.0, 1.42))
+pl = put(_plate | mat("blank_plate", color=(0.85,0.84,0.80), roughness=0.5), "rating-plate")

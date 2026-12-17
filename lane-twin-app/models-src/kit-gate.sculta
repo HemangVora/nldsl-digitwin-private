@@ -1,0 +1,18 @@
+# Site gate, 6 m clear between two pillars, shown open inwards (towards +Y, GLB -Z). `leaf-left` and `leaf-right` turn about
+# their hinge (GLB Y): 0 is closed; the model stands at +98 and -98 degrees.
+def pil(s) = union([pale(box(0.46, 0.46, 2.45, at=(s*3.30, 0, 1.20))), conc(box(0.56, 0.56, 0.50, at=(s*3.30, 0, 0.23)) | bevel(top_rim, 0.04, segs=1)), conc(loft([(2.42, rect(0.29,0.29)), (2.50, rect(0.29,0.29)), (2.60, rect(0.05,0.05))], segs=4) | move(s*3.30, 0, 0)), rib(box(0.48, 0.48, 0.05, at=(s*3.30, 0, 2.10)))])
+pl = put(union([pil(-1), pil(1)]), "pillars")
+tk = put(conc(box(6.9, 0.30, 0.05, at=(0, 0, -0.015))), "threshold")
+hg = put(galv([union([cyl(0.030, 0.10, segs=14, at=(s*3.0, 0, w)), box(0.09, 0.05, 0.05, at=(s*3.035, 0, w-0.07))]) for (s, w) in [(-1,0.42),(-1,1.80),(1,0.42),(1,1.80)]]) | smooth(35), "hinge-pins")
+def sq(u0, u1, w0, w1, t) = box(u1-u0, t, w1-w0, at=((u0+u1)/2, 0, (w0+w1)/2))
+_frm = union([sq(0.03,0.09,0.10,2.05,0.05), sq(2.90,2.96,0.10,2.05,0.05), sq(0.03,2.96,0.10,0.16,0.05), sq(0.03,2.96,1.99,2.05,0.05), sq(0.03,2.96,0.98,1.03,0.05)])
+_bar = [box(0.018, 0.018, 0.98, at=(0.22+0.125*k, 0, 1.51)) for k in range(21)]
+_sht = box(2.83, 0.006, 0.84, at=(1.495, 0, 0.57))
+_rbs = [box(0.030, 0.022, 0.83, at=(0.32+0.23*k, 0, 0.57)) for k in range(11)]
+_lug = [box(0.06, 0.03, 0.05, at=(0.055, 0, w)) for w in [0.42, 1.80]]
+_jock = union([cyl(0.065, 0.035, axis=x, segs=20, at=(2.82, 0, 0.067)), box(0.06, 0.05, 0.10, at=(2.82,0,0.12))])
+_bolt = union([cyl(0.012, 0.70, segs=10, at=(2.80, -0.045, 0.55)), box(0.05, 0.05, 0.03, at=(2.80,-0.035,0.40)), box(0.05, 0.05, 0.03, at=(2.80,-0.035,0.80)), tube([(2.80,-0.045,0.88),(2.72,-0.045,0.88)], r=0.010, segs=8)])
+_leaf = union([paint(_frm), paint(union(_bar)), paint(_sht), paint(union(_rbs)), paint(union(_lug)), galv(_bolt), blk(_jock)]) | smooth(30)
+_leafr = _leaf | rot(0,0,180)
+ll = inst(_leaf, at=[(-3.0, 0, 0)], rot=[(0,0,98)], name="leaf-left")
+lr = inst(_leafr, at=[(3.0, 0, 0)], rot=[(0,0,-98)], name="leaf-right")

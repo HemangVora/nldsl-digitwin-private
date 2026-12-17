@@ -1,0 +1,24 @@
+{
+ "bagKg": {
+  "value": 50,
+  "origin": "ENTERED",
+  "by": "Uvera team",
+  "on": "2026-12-17",
+  "note": "about 50 kg, not weighed"
+ },
+ "bagsTotal": {
+  "value": 50000,
+  "origin": "ENTERED",
+  "by": "Stage 1 note",
+  "on": "2026-11-11",
+  "note": "about 50,000 bags in 5 chambers"
+ },
+ "bagsPerChamber": {
+  "value": 10000,
+  "origin": "DERIVED",
+  "note": "50,000 / 5, assumes even filling; not confirmed"
+ },
+ "potatoUse": null,
+ "chamberTemperature": null,
+ "dispatchVehicle": null
+}

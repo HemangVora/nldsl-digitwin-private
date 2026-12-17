@@ -1,0 +1,241 @@
+# Five-chamber Indian potato cold store, simplified layout (not a survey). Metres, Z up, front (dock) faces -Y (GLB: +Z).
+# Origin: ground level, centre of the five chambers in X, front inside face of the chambers in Y.
+FL = 1.0      # floor level on the plinth
+P = 10.0      # chamber pitch
+DP = 18.0     # chamber depth
+HT = 10.0     # chamber clear height
+TP = FL + HT
+CW = 4.0      # corridor width
+CH = 4.6      # corridor height
+TR = 2.2      # rack tier pitch and bay length
+fy = -0.2 - CW - 0.2   # outer face of the front wall
+dk = fy - 3.0          # dock edge
+
+def put(m, n, g) = inst(m, at=[(0,0,0)], name=n, group=g)
+def cx(i) = (i-3)*P
+def panel(a) = a | mat("panel_offwhite", color=(0.80,0.79,0.76), roughness=0.55)
+def rib(a) = a | mat("panel_rib", color=(0.66,0.655,0.63), roughness=0.5)
+def core(a) = a | mat("insulation_core", color=(0.70,0.58,0.40), roughness=0.95)
+def conc(a) = a | mat("concrete", color=(0.46,0.455,0.44), roughness=0.92)
+def flr(a) = a | mat("chamber_floor", color=(0.58,0.575,0.555), roughness=0.85)
+def gra(a) = a | mat("graphite_steel", color=(0.20,0.205,0.21), metallic=0.55, roughness=0.45)
+def galv(a) = a | mat("galvanised_steel", color=(0.60,0.61,0.61), metallic=0.75, roughness=0.42)
+def wood(a) = a | mat("rack_timber", color=(0.50,0.41,0.31), roughness=0.85)
+def sht(a) = a | mat("roof_sheet", color=(0.34,0.345,0.345), metallic=0.45, roughness=0.5)
+def blk(a) = a | mat("rubber_black", color=(0.06,0.06,0.06), roughness=0.9)
+def gls(a) = a | mat("window_glass", color=(0.05,0.06,0.065), metallic=0.4, roughness=0.12)
+
+# ---------- plinth, dock ----------
+_pl = box(5*P+0.5, DP+CW+0.9, FL-0.02, at=(0, (DP+fy)/2+0.05, (FL-0.02)/2))
+_dock = box(5*P+0.5, 2.98, FL, at=(0, fy-1.5, FL/2)) | bevel(top_rim, 0.04, segs=2)
+_step = [box(0.32, 1.6, FL-0.2*(i+1), at=(5*P/2+0.43+i*0.33, fy-1.5, (FL-0.2*(i+1))/2)) for i in range(4)]
+plinth = put(conc(_pl), "plinth", "building")
+dock = put(union([conc(_dock), conc(_step),
+  gra([box(5*P+0.5, 0.05, 0.18, at=(0, dk-0.01-0.026, FL-0.1))]),
+  blk([box(0.28, 0.14, 0.55, at=(-15+15*(i//2) + (i%2*2-1)*1.5, dk-0.14, 0.55)) | bevel(all, 0.03, segs=1) for i in range(6)]),
+  galv([box(2.0, 1.5, 0.02, at=(-15+15*i, dk+0.8, FL+0.012)) for i in range(3)]),
+  gra([cyl(0.028, 1.02, segs=10, at=(5*P/2+0.12, fy-0.25-0.35*k, FL+0.50)) for k in range(2)]),
+  gra(tube([(5*P/2+0.12, fy-0.10, FL+1.03),(5*P/2+0.12, fy-0.70, FL+1.03)], r=0.028))
+  ]), "loading-dock", "building")
+
+# ---------- chamber shells ----------
+def slab(i) = put(flr(box(P-0.21, DP-0.01, 0.06, at=(cx(i), DP/2, FL+0.012))), "chamber-"+i+"-floor", "chamber-"+i)
+fl1 = slab(1)
+fl2 = slab(2)
+fl3 = slab(3)
+fl4 = slab(4)
+fl5 = slab(5)
+
+# insulated sandwich partitions: the core shows at the cut edge when the roof is lifted
+_part = union([panel([box(0.03, DP, HT, at=(s*0.17-0.085, DP/2, FL+HT/2)) for s in range(2)]), core(box(0.135, DP-0.06, HT-0.04, at=(0, DP/2, FL+HT/2-0.02)))])
+def wallat(i) = inst(_part, at=[((i-2.5)*P, 0, 0)], name="partition-"+i, group="walls")
+w1 = wallat(1)
+w2 = wallat(2)
+w3 = wallat(3)
+w4 = wallat(4)
+_endribs = [box(0.035, 0.05, HT-0.1, at=(0, 0.5+i*1.0, FL+HT/2)) for i in range(18)]
+_corner = [box(0.25, 0.235, HT, at=(0, -0.121+k*(DP+0.242), FL+HT/2)) for k in range(2)]
+w0 = put(union([_part, panel(_corner), rib(_endribs) | move(-0.119, 0, 0)]) | move(-2.5*P, 0, 0), "end-wall-left", "walls")
+w5 = put(union([_part, panel(_corner), rib(_endribs) | move(0.119, 0, 0)]) | move(2.5*P, 0, 0), "end-wall-right", "walls")
+
+_bk = union([panel([box(P-0.004, 0.03, HT, at=(0, DP+0.016+s*0.17, FL+HT/2)) for s in range(2)]), core(box(P-0.06, 0.135, HT-0.04, at=(0, DP+0.101, FL+HT/2-0.02))),
+  rib([box(0.05, 0.035, HT-0.1, at=(-4.5+k, DP+0.222, FL+HT/2)) for k in range(10)])])
+def back(i) = inst(_bk, at=[(cx(i),0,0)], name="chamber-"+i+"-back-wall", group="chamber-"+i)
+bk1 = back(1)
+bk2 = back(2)
+bk3 = back(3)
+bk4 = back(4)
+bk5 = back(5)
+
+# front wall with door opening 1.9 x 2.7
+_fr = union([panel([box(P-0.004, 0.03, HT, at=(0, -0.016-s*0.17, FL+HT/2)) for s in range(2)]), core(box(P-0.06, 0.135, HT-0.04, at=(0, -0.101, FL+HT/2-0.02)))])
+  | cut(box(1.9, 1, 2.8, at=(0, -0.1, FL+1.3)))
+_frb = [box(0.05, 0.035, HT-CH-0.7, at=(-4.5+k, -0.222, FL+CH+0.6+(HT-CH-0.7)/2)) for k in range(10)]
+_jamb = union([box(0.10, 0.28, 2.80, at=(-1.0, -0.1, FL+1.40)), box(0.10, 0.28, 2.80, at=(1.0, -0.1, FL+1.40)), box(2.2, 0.28, 0.10, at=(0, -0.1, FL+2.76))])
+_rail = union([box(4.6, 0.06, 0.09, at=(1.1, -0.31, FL+3.05)), box(4.6, 0.10, 0.03, at=(1.1, -0.29, FL+3.115))])
+_fw = union([_fr, rib(_frb), gra(_jamb), galv(_rail)])
+def front(i) = inst(_fw, at=[(cx(i),0,0)], name="chamber-"+i+"-front-wall", group="chamber-"+i)
+fw1 = front(1)
+fw2 = front(2)
+fw3 = front(3)
+fw4 = front(4)
+fw5 = front(5)
+
+# sliding insulated door, shown open; move -2.2 in X to close
+_leaf = box(2.15, 0.12, 2.85, at=(0, 0, 1.425)) | bevel(all, 0.025, segs=2)
+_door = union([_leaf | mat("door_panel", color=(0.80,0.795,0.77), roughness=0.4),
+  gra([box(0.10, 0.02, 2.5, at=(-0.92+1.84*k, -0.072, 1.42)) for k in range(2)]),
+  gra(box(1.9, 0.02, 0.30, at=(0, -0.085, 0.32))),
+  galv([box(0.08, 0.05, 0.32, at=(-0.7+1.4*k, -0.03, 3.0)) for k in range(2)]),
+  galv(tube([(-0.72,-0.07,1.1),(-0.72,-0.15,1.1),(-0.72,-0.15,1.5),(-0.72,-0.07,1.5)], r=0.016))])
+def door(i) = inst(_door, at=[(cx(i)+2.2, -0.40, FL+0.03)], name="chamber-"+i+"-door", group="chamber-"+i)
+dr1 = door(1)
+dr2 = door(2)
+dr3 = door(3)
+dr4 = door(4)
+dr5 = door(5)
+
+# PVC strip curtain, 9 lapped strips
+_cur = [box(0.225, 0.006, 2.66, at=(-0.80+k*0.2, (k%2)*0.016, 1.36)) for k in range(9)]
+  | mat("strip_curtain", color=(0.78,0.80,0.79,0.42), alpha=0.42, roughness=0.25, double_sided=true)
+def curtain(i) = inst(_cur, at=[(cx(i), -0.10, FL+0.03)], name="chamber-"+i+"-curtain", group="chamber-"+i)
+cu1 = curtain(1)
+cu2 = curtain(2)
+cu3 = curtain(3)
+cu4 = curtain(4)
+cu5 = curtain(5)
+
+# large numerals on the upper front wall, square strokes
+st = 0.26
+nh = 1.9
+nw = 1.15
+def hb(v) = box(nw, 0.06, st, at=(0, 0, v))
+def vb(u, v0, v1) = box(st, 0.06, v1-v0, at=(u, 0, (v0+v1)/2))
+nr = nw/2 - st/2
+nm = nh/2
+nt = nh - st/2
+nb = st/2
+def num(m, i) = inst(gra(m), at=[(cx(i), -0.275, FL+CH+2.2)], name="chamber-"+i+"-number", group="chamber-"+i)
+n1 = num(union([vb(0.1, 0, nh), box(0.5, 0.06, st, at=(-0.12, 0, nt))]), 1)
+n2 = num(union([hb(nt), hb(nm), hb(nb), vb(nr, nm, nh), vb(-nr, 0, nm)]), 2)
+n3 = num(union([hb(nt), hb(nm), hb(nb), vb(nr, 0, nh)]), 3)
+n4 = num(union([hb(nm), vb(nr, 0, nh), vb(-nr, nm, nh)]), 4)
+n5 = num(union([hb(nt), hb(nm), hb(nb), vb(-nr, nm, nh), vb(nr, 0, nm)]), 5)
+
+# ---------- racks: 2 sides x 8 bays x 4 tiers ----------
+def side(k) = (k%2)*2-1
+_posts = [box(0.09, 0.09, 8.0, at=(side(k)*(0.95+1.95*((k//2)%3)), 0.2+TR*(k//6), FL+0.045+4.0)) for k in range(54)]
+_cross = [box(3.86, 0.06, 0.11, at=(side(k)*2.9, 0.2+0.078+(TR-0.0195)*((k//2)%9), FL+0.05+TR*(k//18)+0.035)) for k in range(18, 72)]
+_edge = [box(0.05, 17.75, 0.15, at=(side(k)*0.875, 9.0, FL+0.15+TR*(k//2)-0.075)) for k in range(2, 8)]
+_rails = [box(0.04, 17.75, 0.05, at=(side(k)*0.88, 9.0, FL+7.45+0.4*(k//2))) for k in range(4)]
+_slats = [box(0.17, 17.7, 0.035, at=(side(k)*(1.095+0.278*((k//2)%14)), 9.0, FL+0.13+TR*(k//28))) for k in range(112)]
+_rack = galv(union(_posts + _cross))
+_deck = wood(_slats + _edge + _rails)
+def rack(i) = inst(_rack, at=[(cx(i),0,0)], name="chamber-"+i+"-rack", group="chamber-"+i)
+def deck(i) = inst(_deck, at=[(cx(i),0,0)], name="chamber-"+i+"-decks", group="chamber-"+i)
+ra1 = rack(1)
+ra2 = rack(2)
+ra3 = rack(3)
+ra4 = rack(4)
+ra5 = rack(5)
+de1 = deck(1)
+de2 = deck(2)
+de3 = deck(3)
+de4 = deck(4)
+de5 = deck(5)
+
+# ---------- ceiling evaporators: finned coil, 3 fans each, blowing to the front ----------
+_fins = [box(0.012, 0.62, 0.84, at=(-1.62+k*0.072, 0.10, 0)) for k in range(46)]
+_case = box(3.5, 0.10, 1.0, at=(0, -0.28, 0)) | cut(cyl(0.40, 1, axis=y, segs=28), at=[(-1.12,-0.28,0),(0,-0.28,0),(1.12,-0.28,0)])
+_ends = [box(0.05, 0.80, 1.0, at=(-1.725+3.45*k, 0.18, 0)) for k in range(2)]
+_tray = extrude2d([(-0.42,-0.55),(0.62,-0.55),(0.70,-0.46),(0.66,-0.46),(0.60,-0.515),(-0.40,-0.515)], -1.75, 1.75) | rot(90,0,90)
+_ring = [pipe(0.44, 0.405, 0.16) | rot(90,0,0) | move(-1.12+1.12*k, -0.415, 0) for k in range(3)]
+_guard = [box(0.80, 0.008, 0.010, at=(-1.12+1.12*(k%3), -0.478, -0.24+0.12*(k//3))) for k in range(15)]
+_hdr = union([cyl(0.045, 0.9, segs=14, at=(1.83, 0.02, 0.02)), cyl(0.03, 0.9, segs=12, at=(1.83, 0.28, 0.02))])
+_hang = [box(0.04, 0.04, 0.46, at=(-1.5+3*(k%2), -0.1+0.5*(k//2), 0.735)) for k in range(4)]
+_evap = union([galv(_fins), panel(union([_case, union(_ends)])), galv(_tray), gra(union(_ring)), gra(_guard), galv(_hdr), galv(_hang)])
+def evap(i) = inst(_evap, at=[(cx(i), 6.4, FL+9.03), (cx(i), 16.9, FL+9.03)], name="chamber-"+i+"-evaporator", group="chamber-"+i)
+ev1 = evap(1)
+ev2 = evap(2)
+ev3 = evap(3)
+ev4 = evap(4)
+ev5 = evap(5)
+_blade = [box(0.28, 0.012, 0.15, at=(0.215, 0, 0)) | rot(28,0,0) | rot(0,72*k,0) for k in range(5)]
+_fan = union([cyl(0.085, 0.07, axis=y, segs=18), union(_blade)]) | mat("fan_blade", color=(0.10,0.10,0.105), metallic=0.3, roughness=0.5)
+def fan(i) = inst(_fan, at=[(cx(i)-1.12, 6.02, FL+9.03),(cx(i), 6.02, FL+9.03),(cx(i)+1.12, 6.02, FL+9.03),(cx(i)-1.12, 16.52, FL+9.03),(cx(i), 16.52, FL+9.03),(cx(i)+1.12, 16.52, FL+9.03)], name="chamber-"+i+"-fan", group="chamber-"+i)
+fa1 = fan(1)
+fa2 = fan(2)
+fa3 = fan(3)
+fa4 = fan(4)
+fa5 = fan(5)
+
+# ---------- corridor and front ----------
+_cut3 = [box(3.1, 1, 3.4, at=(-15+15*i, fy, FL+1.6)) for i in range(3)]
+_cutw = [box(5.2, 1, 0.7, at=(-7.5+15*i, fy, FL+3.35)) for i in range(2)] + [box(4.0, 1, 0.7, at=(-21+42*i, fy, FL+3.35)) for i in range(2)]
+_cutd = box(1.1, 1, 2.2, at=(-20.4, fy, FL+1.0))
+_fac = box(5*P+0.2, 0.2, CH, at=(0, fy+0.1, FL+CH/2)) | cut(_cut3) | cut(_cutw) | cut(_cutd)
+_side = [box(0.2, CW-0.02, CH, at=((k*2-1)*(2.5*P), fy+0.2+CW/2, FL+CH/2)) for k in range(2)]
+_frm = [box(0.12, 0.28, 3.42, at=(-15+15*(k//2)+(k%2*2-1)*1.61, fy+0.1, FL+1.71)) for k in range(6)] + [box(3.34, 0.28, 0.14, at=(-15+15*k, fy+0.1, FL+3.49)) for k in range(3)]
+_wins = [box(5.16, 0.05, 0.66, at=(-7.5+15*i, fy+0.12, FL+3.35)) for i in range(2)] + [box(3.96, 0.05, 0.66, at=(-21+42*i, fy+0.12, FL+3.35)) for i in range(2)]
+_mul = [box(0.05, 0.10, 0.66, at=(-7.5+15*(k//4)-1.56+1.04*(k%4), fy+0.04, FL+3.35)) for k in range(8)] + [box(0.05, 0.10, 0.66, at=(-21+42*(k//3)-1.0+1.0*(k%3), fy+0.04, FL+3.35)) for k in range(6)]
+_pdoor = box(1.0, 0.06, 2.06, at=(-20.4, fy+0.1, FL+1.04)) | bevel(all, 0.01, segs=1)
+_frib = [box(0.05, 0.03, CH-0.1, at=(-24.5+k, fy-0.017, FL+CH/2)) for k in range(5)] + [box(0.05, 0.03, 2.85, at=(-12.5+k, fy-0.017, FL+1.45)) for k in range(11)] + [box(0.05, 0.03, 2.85, at=(2.5+k, fy-0.017, FL+1.45)) for k in range(11)] + [box(0.05, 0.03, CH-0.1, at=(17.5+k, fy-0.017, FL+CH/2)) for k in range(8)]
+_frib2 = _frib | cut(box(1.3, 1, 2.3, at=(-20.4, fy, FL+1.05))) | cut(box(4.2, 1, 0.9, at=(-21, fy, FL+3.35))) | cut(box(4.2, 1, 0.9, at=(21, fy, FL+3.35)))
+cf = put(union([panel(_fac), panel(_side), gra(_frm), gls(_wins), gra(_mul), gra(_pdoor), rib(_frib2)]), "corridor-front", "corridor")
+cfl = put(flr(box(5*P-0.2, CW-0.02, 0.06, at=(0, fy+0.2+CW/2, FL+0.012))), "corridor-floor", "corridor")
+_cr = box(5*P+0.7, CW+0.55, 0.22, at=(0, fy+0.2+CW/2-0.11, FL+CH+0.125)) | bevel(all, 0.02, segs=1)
+cro = put(union([sht(_cr), sht([box(0.05, CW+0.4, 0.05, at=(-25+k*1.0, fy+0.2+CW/2-0.11, FL+CH+0.262)) for k in range(51)])]), "corridor-roof", "corridor")
+
+# roller shutters: move +Z (GLB +Y) to open
+_shut = [box(3.06, 0.05, 0.135, at=(0, 0, 0.075+k*0.145)) | bevel(outer_rim, 0.012, segs=1) for k in range(23)]
+_shb = union([galv(_shut), blk(box(3.06, 0.07, 0.05, at=(0, 0, -0.022)))])
+dd1 = inst(_shb, at=[(-15, fy+0.14, FL+0.05)], name="dock-door-1", group="corridor")
+dd2 = inst(_shb, at=[(0, fy+0.14, FL+0.05)], name="dock-door-2", group="corridor")
+dd3 = inst(_shb, at=[(15, fy+0.14, FL+0.05)], name="dock-door-3", group="corridor")
+
+# dock canopy on tie rods
+_cs = extrude2d([(fy-0.02, FL+3.92),(dk-0.6, FL+3.84),(dk-0.6, FL+4.06),(fy-0.02, FL+4.14)], -19.5, 19.5) | rot(90,0,90)
+_tie = [tube([(-18+6*k, fy-0.02, FL+4.56),(-18+6*k, dk-0.1, FL+4.07)], r=0.022) for k in range(7)]
+_outr = [box(0.10, 3.4, 0.12, at=(-18+6*k, fy-1.74, FL+3.78)) for k in range(7)]
+can = put(union([sht(_cs), galv(_tie), gra(_outr)]), "dock-canopy", "building")
+
+# ---------- lift-off roof: ceiling slab, gable, standing seams, ridge vents, gutters ----------
+rise = 1.7
+my = DP/2
+hy = my + 0.75
+sl = atan2(rise, hy) * 180 / pi
+slen = sqrt(rise*rise + hy*hy)
+_ceil = box(5*P+0.18, DP+0.38, 0.16, at=(0, my, TP+0.095))
+_gab = extrude2d([(-0.16, TP+0.19),(DP+0.16, TP+0.19),(DP+0.16, TP+0.22),(my, TP+0.22+rise*(my+0.16)/hy-0.02),(-0.16, TP+0.22)], -2.5*P-0.06, 2.5*P+0.06) | rot(90,0,90)
+_chev = extrude2d([(-0.75, TP+0.16),(my, TP+0.16+rise+0.04),(DP+0.75, TP+0.16),(DP+0.75, TP+0.26),(my, TP+0.26+rise+0.04),(-0.75, TP+0.26)], -2.5*P-0.6, 2.5*P+0.6) | rot(90,0,90)
+_seam = [box(0.05, slen-0.15, 0.06) | rot(sl,0,0) | move(-25+k, my-hy/2, TP+0.315+rise/2) for k in range(51)]
+_seam2 = [box(0.05, slen-0.15, 0.06) | rot(-sl,0,0) | move(-25+k, my+hy/2, TP+0.315+rise/2) for k in range(51)]
+_cap = extrude2d([(my-0.35, TP+0.30+rise),(my, TP+0.37+rise),(my+0.35, TP+0.30+rise),(my+0.35, TP+0.34+rise),(my, TP+0.42+rise),(my-0.35, TP+0.34+rise)], -2.5*P-0.62, 2.5*P+0.62) | rot(90,0,90)
+_gut = [box(5*P+1.2, 0.14, 0.14, at=(0, my+(k*2-1)*(hy+0.085), TP+0.17)) for k in range(2)]
+_vent = revolve([(0,0),(0.22,0),(0.22,0.22),(0.34,0.30),(0.38,0.46),(0.32,0.62),(0.12,0.72),(0,0.73)], segs=20)
+_vents = _vent | move(0, 0, 0)
+roof = put(union([panel(_ceil), panel(_gab), sht(_chev), sht(_seam), sht(_seam2), sht(_cap), gra(_gut), galv([_vent | move((k-2)*P, my, TP+rise+0.43) for k in range(5)])]), "roof", "roof-group")
+
+# ---------- machine room on the right: open front bay, condenser on its roof ----------
+mx = 2.5*P + 0.12
+mw = 7.6
+md = 9.0
+mh = 4.4
+_mpl = box(mw+0.2, md+0.2, FL-0.02, at=(mx+0.16+mw/2, 1.2+md/2, (FL-0.02)/2))
+_mw = union([box(mw, 0.2, mh, at=(mx+mw/2, 1.2+md-0.1, FL+mh/2)), box(0.2, md-0.22, mh, at=(mx+mw-0.1, 1.2+(md-0.22)/2, FL+mh/2))]) | cut(box(1, 4.5, 1.1, at=(mx+mw, 1.2+md/2, FL+3.2)))
+_mf = union([box(0.35, 0.2, mh, at=(mx+0.18, 1.3, FL+mh/2)), box(mw-0.60, 0.2, 0.7, at=(mx+0.36+(mw-0.60)/2, 1.3, FL+mh-0.35))])
+_lou = [box(0.03, 4.5, 0.16) | rot(0,35,0) | move(mx+mw-0.1, 1.2+md/2, FL+2.78+k*0.17) for k in range(6)]
+mr = put(union([conc(_mpl), panel(_mw), panel(_mf), gra(_lou)]), "machine-room", "machine-room-group")
+mfl = put(flr(box(mw-0.3, md-0.3, 0.05, at=(mx+mw/2, 1.2+md/2-0.05, FL+0.01))), "machine-room-floor", "machine-room-group")
+_mr = box(mw+0.5, md+0.6, 0.2, at=(mx+mw/2+0.25, 1.2+md/2, FL+mh+0.11)) | bevel(all, 0.02, segs=1)
+mro = put(sht(_mr), "machine-room-roof", "machine-room-group")
+_cb = box(4.2, 2.2, 2.0, at=(0, 0, 1.35)) | bevel(vertical, 0.04, segs=1)
+_cl = [box(3.9, 0.05, 0.10) | rot(35,0,0) | move(0, -1.14, 0.62+k*0.16) for k in range(8)]
+_cf = [pipe(0.78, 0.72, 0.4) | move(-1.0+2.0*k, 0, 2.56) for k in range(2)]
+_cleg = [box(0.14, 0.14, 0.33, at=(-1.9+3.8*(k%2), -0.9+1.8*(k//2), 0.17)) for k in range(4)]
+_cg = [box(1.46, 0.02, 0.02, at=(-1.0+2.0*(k%2), -0.6+0.2*(k//2), 2.74)) for k in range(14)] | intersect(union([cyl(0.715, 3, segs=32, at=(-1,0,2.7)), cyl(0.715, 3, segs=32, at=(1,0,2.7))]))
+cond = inst(union([galv(_cb), gra(_cl), gra(_cf), gra(_cleg), gra(_cg)]), at=[(mx+mw/2+0.2, 1.2+md/2+1.2, FL+mh+0.22)], name="condenser", group="machine-room-group")
+# ammonia lines from the machine room along the chamber block, above the corridor roof
+_ln = [tube([(mx+2.2+0.35*k, 4.5, FL+mh+0.25),(mx+2.2+0.35*k, 4.5, FL+CH+0.9+0.28*k),(mx+2.2+0.35*k, -0.62, FL+CH+0.9+0.28*k),(-24, -0.62, FL+CH+0.9+0.28*k)], r=0.07+0.03*k) for k in range(2)]
+_brk = [box(0.06, 0.60, 0.06, at=(-22.5+5*k, -0.54, FL+CH+0.74)) for k in range(10)]
+pipes = put(union([galv(_ln), gra(_brk)]), "ammonia-lines", "building")

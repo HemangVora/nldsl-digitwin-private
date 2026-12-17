@@ -1,0 +1,66 @@
+# Aircraft cargo pallet, 3.18 x 2.44 m, 1.6 m high: aluminium base, stacked plain cartons, net, and a thermal cover
+# as its own node. Hide "cover" to show the cartons and net. Metres, Z up. Origin: underside, centre. Long side along X.
+PW = 3.175
+PD = 2.438
+Z0 = 0.026      # top of the base sheet
+LH = 0.378      # carton layer height
+LX = 3.02       # load size
+LY = 2.28
+ZT = Z0 + 4*LH  # top of the load
+def put(m, n) = inst(m, at=[(0,0,0)], name=n)
+def alu(a) = a | mat("aluminium", color=(0.72,0.72,0.71), metallic=0.85, roughness=0.33)
+def gra(a) = a | mat("graphite_steel", color=(0.20,0.205,0.21), metallic=0.55, roughness=0.45)
+def white(a) = a | mat("carton_white", color=(0.84,0.835,0.81), roughness=0.75)
+def kraft(a) = a | mat("carton_kraft", color=(0.55,0.44,0.32), roughness=0.92)
+def tape(a) = a | mat("carton_tape", color=(0.70,0.66,0.57), roughness=0.4)
+def label(a) = a | mat("carton_label", color=(0.95,0.95,0.93), roughness=0.7)
+def web(a) = a | mat("net_webbing", color=(0.17,0.175,0.175), roughness=0.85)
+def cov(a) = a | mat("thermal_cover", color=(0.80,0.805,0.80), metallic=0.25, roughness=0.38)
+def strap(a) = a | mat("cover_strap", color=(0.30,0.305,0.31), roughness=0.7)
+
+# ---------- base sheet with edge rails and tie-down studs ----------
+_sh = box(PW-0.10, PD-0.10, 0.020, at=(0, 0, 0.014))
+_re = [box(PW, 0.052, 0.026, at=(0, (s*2-1)*(PD/2-0.026), 0.013)) | bevel(top_rim, 0.006, segs=1) for s in range(2)] + [box(0.052, PD-0.106, 0.026, at=((s*2-1)*(PW/2-0.026), 0, 0.013)) | bevel(top_rim, 0.006, segs=1) for s in range(2)]
+base = put(alu([_sh, union(_re)]), "pallet-base")
+
+# ---------- cartons: two brick patterns, only the visible ones are modelled ----------
+def j(k, s) = 0.010*(rand(k, s)-0.5)
+NA = 5          # pattern A: 5 x 4
+MA = 4
+NB = 6          # pattern B: 6 x 3
+MB = 3
+def ca(i, v, g, s) = box(LX/NA-0.016, LY/MA-0.016, LH-0.008, at=(-LX/2+LX/NA*(i+0.5)+j(i+7*v, s), -LY/2+LY/MA*(v+0.5)+j(i+5*v, s+3), g+LH/2)) | bevel(top_rim, 0.010, segs=1)
+def cb(i, v, g, s) = box(LX/NB-0.016, LY/MB-0.016, LH-0.008, at=(-LX/2+LX/NB*(i+0.5)+j(i+7*v, s), -LY/2+LY/MB*(v+0.5)+j(i+5*v, s+3), g+LH/2)) | bevel(top_rim, 0.010, segs=1)
+def ringa(g, s) = [ca(k%NA, (k//NA)*(MA-1), g, s) for k in range(2*NA)] + [ca((k%2)*(NA-1), 1+k//2, g, s) for k in range(4)]
+_l1 = ringa(Z0, 1)
+_l2 = [cb(k%NB, (k//NB)*(MB-1), Z0+LH, 2) for k in range(2*NB)] + [cb(k*(NB-1), 1, Z0+LH, 2) for k in range(2)]
+_l3 = ringa(Z0+2*LH, 4)
+_l4 = [cb(k%NB, k//NB, Z0+3*LH, 5) for k in range(NB*MB)]
+# tape along the top cartons, blank labels on the long sides
+_tp = [box(0.048, LY/MB-0.05, 0.003, at=(-LX/2+LX/NB*(k%NB+0.5)+j(k%NB+7*(k//NB), 5), -LY/2+LY/MB*(k//NB+0.5), ZT-0.0022)) for k in range(NB*MB)]
+_lb = [box(0.15, 0.004, 0.10, at=(-LX/2+LX/NA*(k%NA+0.5)+0.12, (k//NA%2*2-1)*(LY/2+0.0035), Z0+LH*(0.45+2*(k//(2*NA))))) for k in range(4*NA)]
+_cr = [box(0.055, 0.006, ZT-Z0-0.01, at=((k%2*2-1)*(LX/2-0.018), (k//2*2-1)*(LY/2+0.0075), (ZT+Z0)/2)) for k in range(4)] + [box(0.006, 0.066, ZT-Z0-0.01, at=((k%2*2-1)*(LX/2+0.0135), (k//2*2-1)*(LY/2-0.0225), (ZT+Z0)/2)) for k in range(4)]
+cartons = put(union([white([union(_l1), union(_l2), union(_l3), union(_l4)]), tape(_tp), label(_lb), kraft(_cr)]), "cartons")
+
+# ---------- net: flat webbing in two layers, edge rope, hooks in the rails ----------
+NX = LX/2 + 0.026
+NY = LY/2 + 0.022
+_na = [box(0.026, 2*NY, 0.006, at=(-1.36+0.34*k, 0, ZT+0.010)) for k in range(9)] + [box(0.026, 0.006, ZT-0.064, at=(-1.36+0.34*(k%9), (k//9*2-1)*(NY+0.004), ZT/2+0.043)) for k in range(18)]
+_nb = [box(2*NX, 0.026, 0.006, at=(0, -0.99+0.33*k, ZT+0.017)) for k in range(7)] + [box(0.006, 0.026, ZT-0.064, at=((k//7*2-1)*(NX+0.004), -0.99+0.33*(k%7), ZT/2+0.043)) for k in range(14)]
+_nh = [box(2*NX+0.027, 0.006, 0.026, at=(0, (k//4*2-1)*(NY+0.011), 0.30+0.36*(k%4))) for k in range(8)] + [box(0.006, 2*NY+0.014, 0.026, at=((k//4*2-1)*(NX+0.011), 0, 0.30+0.36*(k%4))) for k in range(8)]
+_hk = gra([box(0.045, 0.03, 0.045, at=(-1.36+0.34*(k%9), (k//9*2-1)*(NY+0.010), 0.051)) for k in range(18)] + [box(0.03, 0.045, 0.045, at=((k//7*2-1)*(NX+0.010), -0.99+0.33*(k%7), 0.051)) for k in range(14)])
+net = put(union([web([union(_na), union(_nb), union(_nh)]), _hk]), "net")
+
+# ---------- thermal cover: quilted blanket with soft pleats towards the hem ----------
+M1 = 14
+M2 = 10
+def pl(i, f, p) = 0.5+0.5*sin(i*f+p)
+def ring(a, b, r, w, q) = [(-a+r+(2*a-2*r)*(i+0.5)/M1, -b-w*pl(i, 2.3, 0.4)+q) for i in range(M1)] + [(a-r+r*sin(pi/10*i), -b+r-r*cos(pi/10*i)) for i in range(6)] + [(a+w*pl(i, 2.5, 1.0)-q, -b+r+(2*b-2*r)*(i+0.5)/M2) for i in range(M2)] + [(a-r+r*cos(pi/10*i), b-r+r*sin(pi/10*i)) for i in range(6)] + [(a-r-(2*a-2*r)*(i+0.5)/M1, b+w*pl(i, 2.1, 2.0)-q) for i in range(M1)] + [(-a+r-r*sin(pi/10*i), b-r+r*cos(pi/10*i)) for i in range(6)] + [(-a-w*pl(i, 2.7, 0.1)+q, b-r-(2*b-2*r)*(i+0.5)/M2) for i in range(M2)] + [(-a+r-r*cos(pi/10*i), -b+r-r*sin(pi/10*i)) for i in range(6)]
+CA = NX + 0.034
+CB = NY + 0.034
+_cv = loft([(0.034, ring(CA, CB, 0.05, 0.040, 0)), (0.20, ring(CA, CB, 0.05, 0.034, 0)), (0.385, ring(CA, CB, 0.05, 0.028, 0)), (0.40, ring(CA, CB, 0.05, 0.028, 0.010)), (0.415, ring(CA, CB, 0.05, 0.028, 0)),
+  (0.765, ring(CA, CB, 0.05, 0.020, 0)), (0.78, ring(CA, CB, 0.05, 0.020, 0.010)), (0.795, ring(CA, CB, 0.05, 0.020, 0)), (1.145, ring(CA, CB, 0.05, 0.012, 0)), (1.16, ring(CA, CB, 0.05, 0.012, 0.010)), (1.175, ring(CA, CB, 0.05, 0.012, 0)),
+  (1.50, ring(CA, CB, 0.05, 0.004, 0)), (1.56, ring(CA-0.010, CB-0.010, 0.05, 0, 0)), (1.588, ring(CA-0.040, CB-0.040, 0.05, 0, 0)), (1.600, ring(CA-0.10, CB-0.10, 0.06, 0, 0))])
+_cs = [box(0.05, 2*CB+0.069, 0.005, at=(-0.80+1.60*k, 0, 1.604)) for k in range(2)] + [box(0.05, 0.005, 1.54, at=(-0.80+1.60*(k%2), (k//2*2-1)*(CB+0.033), 0.834)) for k in range(4)]
+_cp = label(box(0.30, 0.006, 0.22, at=(0.15, -CB-0.020, 1.02)))
+cover = put(union([cov(_cv) | smooth(50), strap(_cs), _cp]), "cover")

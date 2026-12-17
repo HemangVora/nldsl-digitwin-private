@@ -1,0 +1,44 @@
+
+# ---------- tarpaulin variant ----------
+cab = put(union([_cabshell | mat("cab_paint_graphite", color=(0.27,0.275,0.275), metallic=0.15, roughness=0.36)] + _trim) | smooth(35), "cab")
+bx0 = -2.00
+bx1 = 3.98
+bl = bx1 - bx0
+bm = (bx0+bx1)/2
+hw = 1.18
+def timb(a) = a | mat("body_timber", color=(0.45,0.385,0.31), roughness=0.88)
+def canvas(a) = a | mat("tarpaulin", color=(0.47,0.44,0.36), roughness=0.9, double_sided=true)
+def rope(a) = a | mat("rope", color=(0.74,0.69,0.58), roughness=0.95)
+_sub = [box(0.08, 2.25, 0.12, at=(bx0+0.25+0.78*k, 0, 1.02)) for k in range(8)]
+sub = put(gra(_sub), "subframe")
+_flo = box(bl, 2*hw, 0.07, at=(bm, 0, 1.12))
+_rai = [box(bl+0.04, 0.06, 0.12, at=(bm, (k*2-1)*(hw+0.005), 1.12)) | bevel(all, 0.012, segs=1) for k in range(2)]
+_plk = [box(bl-0.02, 0.035, 0.165, at=(bm, ((k%2)*2-1)*(hw-0.025), 1.275+0.18*(k//2))) | bevel(all, 0.008, segs=1) for k in range(10)]
+_pst = [box(0.07, 0.055, 1.02, at=(bx0+0.06+(bl-0.12)/7*(k%8), ((k//8)*2-1)*(hw+0.022), 1.58)) | bevel(all, 0.010, segs=1) for k in range(16)]
+_top = [box(bl+0.02, 0.075, 0.05, at=(bm, (k*2-1)*(hw-0.005), 2.115)) | bevel(all, 0.010, segs=1) for k in range(2)]
+_hd = [box(0.04, 2*hw-0.06, 0.165, at=(bx0+0.01, 0, 1.275+0.18*k)) | bevel(all, 0.008, segs=1) for k in range(9)]
+_tg = [box(0.04, 2*hw-0.10, 0.165, at=(bx1-0.01, 0, 1.275+0.18*k)) | bevel(all, 0.008, segs=1) for k in range(5)]
+_tgp = [box(0.05, 0.07, 0.98, at=(bx1+0.037, -0.85+0.85*k, 1.60)) | bevel(all, 0.010, segs=1) for k in range(3)]
+_tgl = [box(0.05, 0.05, 0.16, at=(bx1+0.05, (k*2-1)*(hw-0.02), 1.95)) for k in range(2)]
+_hook = [box(0.10, 0.03, 0.025, at=(bx0+0.45+0.73*(k%8), ((k//8)*2-1)*(hw+0.045), 1.085)) for k in range(16)]
+body = put(union([timb(_flo), gra(_rai), timb(_plk), gra(_pst), gra(_top), timb(_hd), timb(_tg), gra(_tgp), gra(_tgl), gra(_hook)]) | smooth(35), "body-open")
+
+# canvas over five hoops: pulled in between hoops, seeded creases, loose hem over the side boards
+nh = 6
+m = 36
+zb = 1.90
+hh = 1.46
+_A = [0.002 + (pi-0.004)*(i/m - 0.085*sin(4*pi*i/m)/pi) for i in range(m+1)]
+_P = [(a, sin(a), cos(a)) for a in _A]
+def row(u, b, ky, dz) = [(bx0-0.05+(bl+0.10)*u,
+  ky*((hw+0.055)*c/max(abs(c),0.00001)*pow(abs(c),0.26)*(1-0.028*b*s) + (0.012*sin(41*u+5*a) + 0.010*sin(67*u-9*a+1.3))*0.8*c*min(1, 3*s+0.5)),
+  zb + hh*pow(s,0.42)*(1-0.035*b*pow(s,4)) + (0.012*sin(41*u+5*a) + 0.010*sin(67*u-9*a+1.3))*s + 0.03*(1-min(1,6*s))*sin(23*u+2*a) + dz*s) for (a,s,c) in _P]
+def bay(u) = pow(abs(sin(pi*nh*u)), 0.8)
+_tarp = sheet([row(j/48, bay(j/48), 1, 0) for j in range(49)], t=0.014)
+def endc(u) = [((hw+0.055)*c/max(abs(c),0.00001)*pow(abs(c),0.26)*0.985, zb + hh*pow(s,0.42) - 0.02*s) for (a,s,c) in _P]
+_enf = extrude2d(endc(0), -0.02, 0.0) | rot(90,0,90) | move(bx0-0.02, 0, 0)
+_enr = extrude2d(endc(1), 0.0, 0.02) | rot(90,0,90) | move(bx1+0.02, 0, 0)
+tp = put(canvas(union([_tarp, _enf, _enr])) | smooth(50), "tarpaulin")
+def over(u) = [(bx0-0.05+(bl+0.10)*u, hw+0.075, 1.10)] + row(u, bay(u), 1.018, 0.028) + [(bx0-0.05+(bl+0.10)*u, -(hw+0.075), 1.10)]
+_rp = [tube(over((k+0.5)/nh), r=0.012) for k in range(nh)]
+rps = put(rope(_rp) | smooth(50), "ropes")

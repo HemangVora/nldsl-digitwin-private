@@ -1,0 +1,63 @@
+# JediSense wall node. Dimensions follow jedisense_case_v7.scad (mm): 76 x 86 x 56, r 7, wall 2.4, seam at mid-depth.
+# Origin: centre of the rear face, so the app can place it straight on a wall. Front faces -Y (GLB: +Z).
+units("mm")
+W = 76
+D = 56
+H = 86
+rad = 7
+wall = 2.4
+split = -D / 2
+rim_t = 1.2
+win_w = 37.04
+win_h = 30.03
+win_z = 9.48
+chamf = 2.0
+face = -D
+big = 200
+
+def rrect(w, h, c) = [(w/2-c,-h/2),(w/2-c*0.293,-h/2+c*0.293),(w/2,-h/2+c),(w/2,h/2-c),(w/2-c*0.293,h/2-c*0.293),(w/2-c,h/2),(-w/2+c,h/2),(-w/2+c*0.293,h/2-c*0.293),(-w/2,h/2-c),(-w/2,-h/2+c),(-w/2+c*0.293,-h/2+c*0.293),(-w/2+c,-h/2)]
+def shellmat(a) = a | mat("node_shell", color=(0.15,0.15,0.16), metallic=0.0, roughness=0.55)
+def lime(a) = a | mat("node_lime", color=(0.843,1.0,0.31), roughness=0.45, emissive=(0.843,1.0,0.31), emissive_strength=0.25)
+def put(m, n) = inst(m, at=[(0,0,0)], name=n)
+def ink(a) = a | mat("node_wordmark", color=(0.93,0.93,0.9), roughness=0.6)
+def steel(a) = a | mat("node_screw", color=(0.62,0.62,0.6), metallic=0.9, roughness=0.32)
+
+_body = box(W, D, H, at=(0, -D/2, 0)) | bevel(all, rad, segs=6)
+
+# chamfered display window, vents, rule pocket
+_win = loft([(-0.3, rrect(win_w+2*chamf+0.5, win_h+2*chamf+0.5, 1.7)), (wall, rrect(win_w, win_h, 1.0)), (wall+2.2, rrect(win_w, win_h, 1.0))], segs=12) | rot(-90,0,0) | move(0, face, win_z)
+_chin = [box(1.6, 6, 9, at=(-12 + i*6, face+1.5, -33.5)) for i in range(5)]
+_under = [box(3, 10, 9, at=(-18 + i*6, face+11, -H/2+3)) for i in range(7)]
+_exhaust = [box(1.6, 10, 9, at=(-21 + i*7, -27, H/2-3)) for i in range(7)]
+_usb = loft([(0, rrect(9, 14, 2.5)), (6, rrect(9, 14, 2.5)), (8.5, rrect(11.5, 16.5, 3.5))], segs=12) | rot(0,90,0) | rot(90,0,0) | move(W/2-8.3, -8.8, 0)
+_keys = [cyl(4.25, 9, axis=y, segs=24, at=(-16 + i*32, 0, 20)) for i in range(2)] + [box(4.5, 9, 12, at=(-16 + i*32, 0, 26)) for i in range(2)]
+_bores = [cyl(3.3, 6, axis=y, segs=20, at=(-28 + (i%2)*56, 0, -33 + (i//2)*66)) for i in range(4)]
+
+_front = _body | intersect(box(big, 60, big, at=(0, split-30, 0))) | cut(_win) | cut(_chin) | cut(_under) | cut(_exhaust)
+_rear = _body | intersect(box(big, 60, big, at=(0, split+rim_t+30, 0))) | cut(_exhaust) | cut(_usb) | cut(_keys) | cut(_bores)
+_rim = _body | intersect(box(big, rim_t, big, at=(0, split+rim_t/2, 0))) | cut(_exhaust)
+f = put(shellmat(_front) | smooth(40), "node-front")
+b = put(shellmat(_rear) | smooth(40), "node-rear")
+s = put(lime(_rim) | smooth(40), "node-seam")
+
+# blank display: no reading is modelled, the app may draw one on this face
+_glass = box(win_w-0.1, 1.2, win_h-0.1, at=(0, face+wall+1.2, win_z))
+g = put(_glass | mat("node_screen", color=(0.035,0.04,0.045), metallic=0.2, roughness=0.08), "node-screen")
+r = put(lime(box(win_w, 0.5, 0.9, at=(0, face-0.1, -10))), "node-rule")
+
+_screws = [cyl(2.9, 1.6, axis=y, segs=20, at=(-28 + (i%2)*56, -1.7, -33 + (i//2)*66)) | cut(cyl(1.4, 3, axis=y, segs=6, at=(-28 + (i%2)*56, 0, -33 + (i//2)*66))) for i in range(4)]
+sc = put(steel(_screws), "node-screws")
+
+# wordmark, drawn as strokes (x-height 1, stroke 0.26)
+t = 0.4
+def ring(u, v, ro, ri) = pipe(ro, ri, t) | move(u, v, 0)
+def stem(u, v0, v1) = box(0.26, v1-v0, t, at=(u, (v0+v1)/2, 0))
+def le(u) = ring(u, 0.5, 0.5, 0.25) | cut(box(0.6, 0.17, 2, at=(u+0.4, 0.325, 0))) | add(box(0.74, 0.18, t, at=(u, 0.5, 0)))
+def ld(u) = ring(u, 0.5, 0.5, 0.25) | add(stem(u+0.4, 0, 1.4))
+def li(u) = stem(u, 0, 1) | add(box(0.26, 0.24, t, at=(u, 1.28, 0)))
+def lj(u) = stem(u, -0.2, 1) | add(box(0.26, 0.24, t, at=(u, 1.28, 0))) | add(box(0.36, 0.22, t, at=(u-0.05, -0.28, 0)))
+def ln(u) = ring(u, 0.5, 0.5, 0.25) | cut(box(2, 1, 2, at=(u, 0, 0))) | add(stem(u-0.375, 0, 1)) | add(stem(u+0.375, 0, 0.6))
+def ls(u) = union([pipe(0.31, 0.1, t) | cut(box(0.6, 0.3, 2, at=(0.33, -0.16, 0))) | move(0, 0.69, 0), pipe(0.31, 0.1, t) | cut(box(0.6, 0.3, 2, at=(-0.33, 0.16, 0))) | move(0, 0.31, 0)]) | scale(1.25, 1, 1) | move(u, 0, 0)
+_word = union([lj(0), le(0.85), ld(2.1), li(3.0), ls(3.68), le(4.75), ln(5.97), ls(7.05), le(8.1)])
+wm = put(ink(_word | scale(3.72, 3.35, 1) | rot(90,0,0) | move(-15.4, face-0.05, -22.4)), "node-wordmark")
+dt = put(lime(box(1.3, 0.4, 1.3, at=(18.0, face-0.05, -21.75))), "node-dot")

@@ -1,0 +1,20 @@
+# Concrete ramp, 1 m rise over 8 m (1 in 8), 1.8 m clear between handrails. Foot faces -Y (GLB: +Z), top edge at +Y.
+L = 8.0
+H = 1.0
+W = 1.8
+def zr(v) = (v + L/2) * H / L          # height of the slope at a point along it
+ang = atan2(H, L) * 180 / pi
+def side(a, u0, u1) = extrude2d(a, u0, u1) | rot(90,0,90)
+_body = side([(-L/2,0),(L/2,0),(L/2,H)], -W/2-0.126, W/2+0.126)
+_kerb = [side([(-L/2+0.02,0.01),(L/2,H-0.01),(L/2,H+0.12),(-L/2+0.02,0.13)], s*(W/2+0.065)-0.065, s*(W/2+0.065)+0.065) for s in [-1,1]]
+# raised grip strips, 12 mm high
+_grip = [box(W-0.16, 0.05, 0.02) | rot(ang,0,0) | move(0, -3.6+0.4*k, zr(-3.6+0.4*k)+0.003) for k in range(19)]
+ramp = put(union([conc(union([_body] + _kerb)), conc(_grip)]), "ramp")
+
+np = 7
+def py(k) = -3.75 + 7.5*k/(np-1)
+_post = [cyl(0.024, 1.0, segs=10, at=((k//np*2-1)*(W/2+0.065), py(k%np), zr(py(k%np))+0.60)) for k in range(2*np)]
+_base = [box(0.10, 0.10, 0.012, at=((k//np*2-1)*(W/2+0.065), py(k%np), zr(py(k%np))+0.128)) for k in range(2*np)]
+def rail(s, h) = tube([(s*(W/2+0.065), py(0), zr(py(0))+h),(s*(W/2+0.065), py(np-1), zr(py(np-1))+h)], r=0.024)
+def loop(s) = tube([(s*(W/2+0.065), py(0), zr(py(0))+0.62),(s*(W/2+0.065), py(0)-0.22, zr(py(0))+0.62),(s*(W/2+0.065), py(0)-0.22, zr(py(0))+1.08),(s*(W/2+0.065), py(0), zr(py(0))+1.10)], r=0.024)
+rails = put(galv([union(_post), union(_base), rail(-1,1.1), rail(1,1.1), rail(-1,0.62), rail(1,0.62), loop(-1), loop(1)]) | smooth(40), "handrail")

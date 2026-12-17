@@ -1,0 +1,19 @@
+# One shelf-load of plain white and brown vaccine cartons for the racks of vaccine-store. Metres, Z up.
+# 1.80 x 0.76 m, 0.40 m high. Origin: centre of the underside. Labels face -Y (GLB: +Z), towards the aisle. Blank, no brands.
+def kraft(a) = a | mat("carton_kraft", color=(0.55,0.44,0.32), roughness=0.92)
+def white(a) = a | mat("carton_white", color=(0.86,0.86,0.84), roughness=0.75)
+def tape(a) = a | mat("carton_tape", color=(0.70,0.62,0.48), roughness=0.4)
+def label(a) = a | mat("carton_label", color=(0.95,0.95,0.93), roughness=0.7)
+# carton body, closing tape over the top and down the front, label
+def bod(w, d, h) = box(w, d, h-0.001, at=(0, 0, h/2)) | bevel(top_rim, 0.006, segs=1)
+def tp(w, d, h) = union([box(0.05, d-0.014, 0.002, at=(0, 0, h+0.0015)), box(0.05, 0.002, 0.07, at=(0, -d/2-0.002, h-0.043))])
+def lb(w, d, h) = box(0.12, 0.002, h*0.28, at=(w*0.22, -d/2-0.002, h*0.40))
+def put(a, u, v, z0, t) = a | rot(0,0,t) | move(u, v, z0)
+_kb = [put(bod(0.44,0.36,0.36), -0.665, -0.190, 0, 0.8), put(bod(0.45,0.36,0.30), 0.235, -0.188, 0, -0.9), put(bod(0.44,0.36,0.36), -0.215, 0.192, 0, 0), put(bod(0.43,0.36,0.30), 0.685, 0.190, 0, 0.7)]
+_kt = [put(tp(0.44,0.36,0.36), -0.665, -0.190, 0, 0.8), put(tp(0.45,0.36,0.30), 0.235, -0.188, 0, -0.9), put(tp(0.44,0.36,0.36), -0.215, 0.192, 0, 0), put(tp(0.43,0.36,0.30), 0.685, 0.190, 0, 0.7)]
+_kl = [put(lb(0.44,0.36,0.36), -0.665, -0.190, 0, 0.8), put(lb(0.45,0.36,0.30), 0.235, -0.188, 0, -0.9)]
+_wb = [put(bod(0.42,0.35,0.20), -0.210, -0.192, 0, -0.5), put(bod(0.41,0.35,0.195), -0.205, -0.186, 0.200, 1.2), put(bod(0.42,0.36,0.36), 0.685, -0.190, 0, 0.6), put(bod(0.42,0.36,0.34), -0.670, 0.190, 0, -0.6),
+  put(bod(0.43,0.35,0.20), 0.240, 0.190, 0, 0.4), put(bod(0.42,0.35,0.195), 0.236, 0.188, 0.200, -1.0), put(bod(0.30,0.25,0.095), 0.215, -0.180, 0.304, 4.0)]
+_wt = [put(tp(0.41,0.35,0.195), -0.205, -0.186, 0.200, 1.2), put(tp(0.42,0.36,0.36), 0.685, -0.190, 0, 0.6), put(tp(0.42,0.36,0.34), -0.670, 0.190, 0, -0.6), put(tp(0.42,0.35,0.195), 0.236, 0.188, 0.200, -1.0), put(tp(0.30,0.25,0.095), 0.215, -0.180, 0.304, 4.0)]
+_wl = [put(lb(0.42,0.35,0.20), -0.210, -0.192, 0, -0.5), put(lb(0.41,0.35,0.195), -0.205, -0.186, 0.200, 1.2), put(lb(0.42,0.36,0.36), 0.685, -0.190, 0, 0.6), put(lb(0.30,0.25,0.095), 0.215, -0.180, 0.304, 4.0)]
+s = inst(union([kraft(_kb), white(_wb), tape(_kt + _wt), label(_kl + _wl)]), at=[(0,0,0)], name="vaccine-carton-stack")

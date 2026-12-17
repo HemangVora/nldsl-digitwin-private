@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1120px;background:#080808;color:#f5f5f5;font:400 20px/28px 'Space Grotesk';padding:56px 64px}
+h1{font-size:44px;line-height:52px;font-weight:500}header p{color:#a0a0a0;font-size:22px;margin-top:8px}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:40px;margin-top:48px}
+.s{position:relative;background:#111;border:1px solid #3a3a3a;padding:24px;height:640px;display:flex;flex-direction:column}
+.s:not(:last-child)::after{content:'';position:absolute;right:-41px;top:52px;width:40px;border-top:2px solid #d7ff4f}
+.s:not(:last-child)::before{content:'';position:absolute;right:-40px;top:46px;border:7px solid transparent;border-left-color:#d7ff4f;border-right:0}
+h2{font-size:24px;line-height:32px;font-weight:500}h2 b{color:#d7ff4f;font-weight:500;margin-right:10px}
+ul{list-style:none;padding:0;margin-top:20px;display:grid;gap:10px}li{border:1px solid #2c2c2c;background:#171717;padding:10px 14px;font-size:19px;line-height:26px}
+li.p{border-style:dashed;border-color:#6a6a6a;color:#bdbdbd}.o{margin-top:auto;border-top:1px solid #3a3a3a;padding-top:14px;color:#a0a0a0;font-size:18px;line-height:25px}.o em{font-style:normal;color:#f5f5f5}
+.loop{margin-top:56px;position:relative;border:2px solid #d7ff4f;border-top:0;height:74px;margin-left:150px;margin-right:150px}
+.loop p{position:absolute;left:50%;bottom:-22px;transform:translateX(-50%);background:#080808;padding:6px 24px;white-space:nowrap;font-size:22px}
+.loop::before{content:'';position:absolute;left:-9px;top:-12px;border:8px solid transparent;border-bottom:13px solid #d7ff4f;border-top:0}
+footer{display:flex;gap:40px;margin-top:64px;color:#a0a0a0;font-size:19px}footer i{display:inline-block;width:36px;height:18px;border:1px solid #6a6a6a;vertical-align:-3px;margin-right:12px;background:#171717}footer i.p{border-style:dashed}
+footer span:last-child{margin-left:auto}</style>
+<header><h1>JediSense Lane Twin: from sensor to decision</h1><p>One engine for cold stores, vaccine stores, air cargo terminals and trucks. A cargo profile changes the rules, not the software.</p></header>
+<div class="flow">
+<div class="s"><h2><b>1</b>Data input</h2><ul><li class="p">JediSense nodes: room and stock temperature, over MQTT</li><li>Admin setup: cargo, load, limits, sensors, backup power</li><li>Weather: Open-Meteo</li><li>Potato prices: data.gov.in</li><li class="p">ULIP: vehicle and warehouse data</li></ul><p class="o"><em>Output</em><br>Readings with time and source</p></div>
+<div class="s"><h2><b>2</b>Processing</h2><ul><li class="p">Gap, stuck-value and range checks</li><li class="p">Reading tied to site, room and lot</li><li>Every value marked measured, entered or assumed</li><li>Missing data stays missing</li></ul><p class="o"><em>Output</em><br>Clean state of each room and lot</p></div>
+<div class="s"><h2><b>3</b>Virtual model</h2><ul><li>3D model of site, road and stock</li><li>Heat model: room air, outer stock, inner stock</li><li>Cargo profile: potato (seed, table, chips), vaccine with freeze limit</li><li class="p">Lot exposure carried from store to truck</li></ul><p class="o"><em>Output</em><br>Estimated cargo temperature now</p></div>
+<div class="s"><h2><b>4</b>Simulation</h2><ul><li>Incident built from steps: power cut, open door, stuck cooling, held truck, pallet on apron</li><li>Earliest, central and latest estimate</li><li>Act now compared with do nothing</li><li>All sites on one clock</li></ul><p class="o"><em>Output</em><br>Hours until limits are crossed</p></div>
+<div class="s"><h2><b>5</b>Decision</h2><ul><li>Who needs help first</li><li>One recommended step with its reason</li><li>Operator accepts; the decision is logged</li><li class="p">Alert to the named person's phone</li></ul><p class="o"><em>Output</em><br>An action at the site. The twin never says stock is safe or lost</p></div>
+</div>
+<div class="loop"><p>Feedback: the action changes the real site, sensors measure the effect, the twin runs again</p></div>
+<footer><span><i></i>Runs in the prototype today</span><span><i class="p"></i>To be connected or built in Stage 3</span><span>Uvera Innovation Hub, DT26-1457</span></footer>

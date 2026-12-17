@@ -1,0 +1,14 @@
+scope,period,plazas,months,low_per_day,low_month,high_per_day,high_month,high_over_low,cv_2022,cv_2023,cv_2024
+National panel: plazas present all 36 months with >=100 heavy vehicles/day (per-plaza median CV),Jan 2022-Dec 2024,645,36,1514651,2022-10,1843095,2024-02,1.22,0.089,0.079,0.088
+Bhalgam,Jan 2022-Dec 2024,1,36,3138,2022-08,4734,2023-02,1.51,0.082,0.066,0.088
+Bhiladi Toll Plaza,Jan 2022-Dec 2024,1,36,3218,2022-08,4762,2023-02,1.48,0.08,0.063,0.087
+Kathpur Toll Plaza,Jan 2022-Dec 2024,1,36,1471,2022-08,3201,2024-12,2.18,0.105,0.061,0.087
+Khandi Obri Toll Plaza,Jan 2022-Dec 2024,1,36,4999,2022-08,6779,2024-02,1.36,0.061,0.044,0.055
+Kherki Daula Toll Plaza,Jan 2022-Dec 2024,1,36,2202,2023-11,3465,2024-02,1.57,0.059,0.085,0.113
+Makhel Toll Plaza,Jan 2022-Dec 2024,1,36,5260,2022-08,7828,2024-12,1.49,0.093,0.062,0.083
+Mokha Toll Plaza,Jan 2022-Dec 2024,1,36,7897,2022-09,12110,2024-02,1.53,0.079,0.067,0.063
+Samakhiali,Jan 2022-Dec 2024,1,36,12722,2022-08,19008,2024-12,1.49,0.091,0.062,0.071
+Shahjahanpur Toll Plaza,Jan 2022-Dec 2024,1,36,7234,2024-08,13146,2023-02,1.82,0.054,0.094,0.097
+Surajbari Toll Plaza,Jan 2022-Dec 2024,1,36,10706,2022-08,16222,2024-12,1.52,0.112,0.059,0.079
+Vantada Toll Plaza,Jan 2022-Dec 2024,1,36,1735,2022-08,3858,2024-12,2.22,0.113,0.056,0.073
+Varahi Toll Plaza,Jan 2022-Dec 2024,1,36,3672,2022-08,5760,2023-10,1.57,0.081,0.072,0.086

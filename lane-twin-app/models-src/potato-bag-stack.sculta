@@ -1,0 +1,24 @@
+# One rack bay of stacked jute bags: 4 bags deep (X) x 4 wide (Y) x 7 layers, 3.80 x 2.18 x 1.45 m.
+# Fits one bay of cold-store.glb. Only bags that can be seen from the aisle (-X), the top or the two ends are modelled;
+# the hidden middle is a plain block, so do not read a bag count from this mesh.
+# Origin: centre of the underside. Place as is for the right-hand rack, turn 180 degrees about the vertical for the left.
+n = 8
+px = 0.950
+py = 0.545
+pz = 0.206
+def sg(a) = a / max(abs(a), 0.0001)
+def sq(a, e) = sg(a) * pow(abs(a), e)
+def rg(k, hw, hh, lump) = [(hh*sq(sin(2*pi*i/n), 0.72)*(1 + lump*(rand(k*31+i, 4)-0.6)), hw*sq(cos(2*pi*i/n), 0.62)*(1 + lump*0.3*(rand(k*17+i, 9)-0.8))) for i in range(n)]
+def lo(k) = loft([(-0.462, rg(k, 0.205, 0.008, 0)), (-0.385, rg(k+1, 0.250, 0.092, 0.1)), (-0.05, rg(k+2, 0.266, 0.1035, 0.16)), (0.385, rg(k+3, 0.250, 0.092, 0.1)), (0.462, rg(k+4, 0.205, 0.008, 0))], segs=8) | rot(0, 90, 0)
+_a = lo(3)
+_b = lo(11)
+def bag(m, c, r, l) = m | move((c-1.5)*px + 0.045*(rand(c*7+r*13+l*29, 2)-0.5)*(c%2) - 0.05*rand(r*5+l*11, 6)*(1-min(c,1)), (r-1.5)*py + 0.022*(l%2), 0.104 + l*pz)
+_face = [bag(_a, 0, i%4, 2*(i//4)) for i in range(16)] + [bag(_b, 0, i%4, 1 + 2*(i//4)) for i in range(12)]
+_top = [bag(_b, 1 + i%3, i//3, 6) for i in range(12)]
+_ends = [bag(_b, 1 + i%3, 3*((i//3)%2), 2*(i//6)) for i in range(18)] + [bag(_a, 1 + i%3, 3*((i//3)%2), 1 + 2*(i//6)) for i in range(18)]
+_core = box(2.70, 1.05, 1.18, at=(0.48, 0, 0.62))
+_stack = union(_face + _top + _ends)
+  | mat("jute", color=(0.60,0.47,0.32), roughness=0.95)
+  | smooth(75)
+_fill = _core | mat("jute_core", color=(0.30,0.23,0.155), roughness=1.0)
+stack = inst(union([_stack, _fill]), at=[(0,0,0)], name="potato-bag-stack")

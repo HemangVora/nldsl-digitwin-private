@@ -1,0 +1,28 @@
+# Babul, a thorny acacia: several crooked stems, flat thin crown, 4 m high and about 5 m wide. Origin at the foot of the stems.
+_dia = [(0.10,0.01),(0.0,0.09),(-0.10,-0.01),(0.01,-0.095)]
+_thn = [(0.040,0),(-0.022,0.034),(-0.022,-0.034)]
+def stem(a, b1, b2, g) = sweep(_dia, [(0.05*cos(a),0.05*sin(a),-0.05),(0.16*cos(a+0.5),0.16*sin(a+0.5),0.65),(b1*0.45*cos(a-0.2),b1*0.45*sin(a-0.2),1.45),(b1*0.72*cos(a+0.12),b1*0.72*sin(a+0.12),b2*0.78),(b1*cos(a),b1*sin(a),b2)], scale_end=g)
+def twig(a, b0, c0, b1, c1, d) = sweep(_thn, [(b0*cos(a),b0*sin(a),c0),((b0+b1)/2*cos(a+d*0.6),(b0+b1)/2*sin(a+d*0.6),(c0+c1)/2-0.06),(b1*cos(a+d),b1*sin(a+d),c1)], scale_end=0.4)
+_stems = [stem(0.2,1.25,3.15,0.40), stem(2.4,1.35,3.05,0.40), stem(4.3,1.15,3.25,0.40)]
+_tw = [twig(0.2+2.05*(k//3), 0.62, 1.62+0.10*(k%3), 1.75, 3.05, -0.75+0.75*(k%3)) for k in range(9)]
+trunk = put(bark(union(_stems + _tw)) | smooth(50), "trunk")
+# thorns sit on the straight stretch of each stem between its second and third bend
+def thorns(a, b1, b2, s) = [cone(0.011, 0, 0.15, segs=3) | move(0,0,0.085) | rot(62+15*sin(k*3+s), 0, 0) | rot(0,0,137*k+50*s) | move(b1*(0.45*cos(a-0.2)*(1-k/7)+0.72*cos(a+0.12)*k/7), b1*(0.45*sin(a-0.2)*(1-k/7)+0.72*sin(a+0.12)*k/7), 1.45*(1-k/7)+b2*0.78*k/7) for k in range(7)]
+th = put(union(thorns(0.2,1.25,3.15,0) + thorns(2.4,1.35,3.05,1) + thorns(4.3,1.15,3.25,2)) | mat("thorn", color=(0.42,0.39,0.33), roughness=0.8), "thorns")
+
+# crown: 7 thin clumps round the edge, 4 slightly higher in the middle
+def au(k) = cos(0.45+2*pi/7*k)*(1.65+0.30*h(k*7))
+def av(k) = sin(0.45+2*pi/7*k)*(1.65+0.30*h(k*7))
+def aw(k) = 3.10+0.22*h(k*3+1)
+def bu(k) = cos(0.1+pi/2*k)*0.72
+def bv(k) = sin(0.1+pi/2*k)*0.72
+def bw(k) = 3.48+0.14*h(k*5+2)
+_ka = core(0.62, 2) | scale(1,1,0.42)
+co = put(union([_ka | rot(0,0,50*k) | move(au(k), av(k), aw(k)-0.03) for k in range(7)] + [_ka | rot(0,0,70*k) | move(bu(k), bv(k), bw(k)-0.03) for k in range(4)]) | mat("babul_shade", color=(0.024,0.030,0.015), roughness=1.0) | flat(), "foliage-core")
+def leaf(a) = a | mat("babul_leaf", color=(1,1,1), roughness=0.9) | vcolor(low=(0.070,0.086,0.038), high=(0.165,0.190,0.082), axis=z) | flat()
+_pa = clump(0.80, 21, 3, 0.58, 0.24, 0.12, 12) | scale(1,1,0.50)
+def eg(k) = _pa | rot(0,0,67*k) | move(au(k), av(k), aw(k))
+def md(k) = _pa | rot(0,0,31+83*k) | move(bu(k), bv(k), bw(k))
+fa = put(leaf(union([eg(0), eg(2), eg(4), md(3)])), "foliage-a")
+fb = put(leaf(union([eg(1), eg(3), eg(5), md(0)])), "foliage-b")
+fc = put(leaf(union([eg(6), md(1), md(2)])), "foliage-c")

@@ -1,0 +1,16 @@
+# 6 m yard lamp post: tapered galvanised mast, one arm reaching towards -Y (GLB: +Z), flat head. `lamp-lens` is the lit face.
+_foot = box(0.62, 0.62, 0.20, at=(0,0,0.08)) | bevel(top_rim, 0.04, segs=1)
+ft = put(conc(_foot), "footing")
+_mast = cone(0.078, 0.046, 5.75, segs=12) | move(0, 0, 0.20+2.875)
+_bp = box(0.30, 0.30, 0.020, at=(0,0,0.192)) | bevel(vertical, 0.03, segs=2)
+_gus = [box(0.075, 0.010, 0.13, at=(0.108,0,0.262)) | rot(0,0,90*k) for k in range(4)]
+_blt = [union([cyl(0.011, 0.07, segs=8, at=(0.115*(k%2*2-1), 0.115*(k//2*2-1), 0.23)), cyl(0.020, 0.018, segs=6, at=(0.115*(k%2*2-1), 0.115*(k//2*2-1), 0.212))]) for k in range(4)]
+_door = box(0.085, 0.012, 0.28, at=(0,-0.074,0.95)) | bevel(all, 0.004, segs=1)
+_arm = tube([(0,0,5.80)] + [(0, -0.28*(1-cos(pi/2*k/6)), 5.92+0.22*sin(pi/2*k/6)) for k in range(7)] + [(0,-1.02,6.22)], r=0.026, segs=12)
+_sock = cyl(0.052, 0.16, segs=16, at=(0,0,5.93)) | bevel(outer_rim, 0.008, segs=1)
+mast = put(galv(union([_mast, _bp, union(_gus), union(_blt), _door, _arm, _sock])) | smooth(32), "mast")
+_hd = loft([(0, rect(0.125,0.30)), (0.035, rect(0.125,0.30)), (0.075, rect(0.075,0.22))], segs=4) | rot(-6,0,0) | move(0,-1.24,6.215)
+_fin = [box(0.008, 0.36, 0.030, at=(-0.06+0.02*k,0,0.085)) | rot(-6,0,0) | move(0,-1.24,6.215) for k in range(7)]
+_spig = cyl(0.036, 0.14, axis=y, segs=14) | rot(-6,0,0) | move(0,-0.98,6.222)
+hd = put(gra(union([_hd, union(_fin), _spig])) | smooth(25), "lamp-head")
+ln = put(lens(box(0.20, 0.48, 0.008, at=(0,0,-0.003)) | rot(-6,0,0) | move(0,-1.24,6.215)), "lamp-lens")
